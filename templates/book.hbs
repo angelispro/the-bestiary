@@ -1,0 +1,277 @@
+<div class="bk bk-cx{{#if single}} bk-single{{/if}}" data-section="{{at.kind}}">
+  <svg class="bk-defs" width="0" height="0" aria-hidden="true"><defs>
+    <filter id="bk-ink-wet" x="-3%" y="-15%" width="106%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".05 .09" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.3"/></filter>
+    {{!-- A page being drawn (0.46.0): any picture as a pen sketch, its edges as ink lines over a pale tone. --}}
+    <filter id="bk-sketch" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0" result="g"/><feGaussianBlur in="g" stdDeviation=".9" result="b"/><feConvolveMatrix in="b" order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" divisor="1" bias="0" preserveAlpha="true" result="e"/><feComponentTransfer in="e" result="l"><feFuncR type="linear" slope="-7" intercept="1.02"/><feFuncG type="linear" slope="-7" intercept="1.02"/><feFuncB type="linear" slope="-7" intercept="1.02"/></feComponentTransfer><feComponentTransfer in="g" result="t"><feFuncR type="linear" slope=".42" intercept=".6"/><feFuncG type="linear" slope=".42" intercept=".6"/><feFuncB type="linear" slope=".42" intercept=".6"/></feComponentTransfer><feBlend in="l" in2="t" mode="multiply"/></filter>
+    <g id="bk-knot"><g transform="translate(23 23)" fill="none" stroke-linecap="round"><g class="bk-cord" style="stroke: var(--bk-knot-cord, #342c26); stroke-width: 5"><ellipse rx="6.5" ry="13" transform="translate(0 -8)"/><ellipse rx="6.5" ry="13" transform="rotate(120) translate(0 -8)"/><ellipse rx="6.5" ry="13" transform="rotate(240) translate(0 -8)"/><circle r="12.5"/></g><g class="bk-core" style="stroke: var(--bk-knot-core, #e7dcc0); stroke-width: 2"><ellipse rx="6.5" ry="13" transform="translate(0 -8)"/><ellipse rx="6.5" ry="13" transform="rotate(120) translate(0 -8)"/><ellipse rx="6.5" ry="13" transform="rotate(240) translate(0 -8)"/><circle r="12.5"/></g></g></g>
+    <g id="bk-knotline" fill="none" stroke-linecap="round"><g class="bk-cord" style="stroke: var(--bk-knot-cord, #342c26); stroke-width: 5"><path d="M10 12 C40 -4 60 28 90 12 C120 -4 140 28 170 12"/><path d="M10 12 C40 28 60 -4 90 12 C120 28 140 -4 170 12"/></g><g class="bk-core" style="stroke: var(--bk-knot-core, #e7dcc0); stroke-width: 2"><path d="M10 12 C40 -4 60 28 90 12 C120 -4 140 28 170 12"/><path d="M10 12 C40 28 60 -4 90 12 C120 28 140 -4 170 12"/></g></g>
+    {{!-- The Lich's Pages (bone, 0.49.0): a left hand in the head of each page's outer margin. --}}
+    <g id="bk-hand" fill="currentColor"><ellipse cx="15" cy="25" rx="7" ry="6"/><rect x="5" y="9" width="3" height="12" rx="1.5" transform="rotate(-24 6 20)"/><rect x="9.5" y="3" width="3" height="16" rx="1.5"/><rect x="14" y="1" width="3" height="18" rx="1.5"/><rect x="18.5" y="3" width="3" height="16" rx="1.5"/><rect x="22" y="8" width="3" height="13" rx="1.5" transform="rotate(16 23 20)"/><path d="M11 25c2-2.6 6-2.6 8 0c-2 2.6-6 2.6-8 0Z" style="fill: var(--bk-hand-eye, #26202a)"/></g>
+  </defs></svg>
+  <div class="bk-book">
+
+    <div class="bk-page bk-left">
+      <i class="bk-p-margin" aria-hidden="true"></i>
+      <div class="bk-p-runes top" aria-hidden="true">{{runeBand}}</div><div class="bk-p-runes foot" aria-hidden="true">{{runeBand}}</div>
+      <svg class="bk-p-knot tl" viewBox="0 0 46 46" aria-hidden="true"><use href="#bk-knot"/></svg><svg class="bk-p-knot bl" viewBox="0 0 46 46" aria-hidden="true"><use href="#bk-knot"/></svg>
+      <i class="bk-p-bones" aria-hidden="true"></i><svg class="bk-p-hand" viewBox="0 0 30 34" aria-hidden="true"><use href="#bk-hand"/></svg><i class="bk-p-frame" aria-hidden="true"></i><div class="bk-p-runhead" aria-hidden="true">{{pageHead.left}}</div>
+      {{#if tabs.creatures}}{{#with entry}}
+      <div class="bk-p-fixed bk-p-plate" data-page="0" {{#if fresh}}data-fresh="1"{{/if}}>
+        <h2 class="bk-p-name"><span class="bk-pen">{{name}}</span></h2>
+        {{#if flags.length}}<p class="bk-p-flags">{{#each flags}}<span class="bk-flag" {{#if hint}}title="{{hint}}"{{/if}}>{{label}}</span>{{/each}}</p>{{/if}}
+        {{#if alias}}<p class="bk-p-alias">“{{alias}}”</p>{{/if}}
+        {{#if kindLine}}<p class="bk-p-kind">{{kindLine}}{{#if wound}} · <span class="bk-p-wound" title="{{wound.title}}">{{wound.seen}}</span>{{/if}}</p>{{/if}}
+        <div class="bk-p-ring {{#if heardOnly}}heard{{else}}{{#if unknown}}unk{{else}}{{#unless img}}sketch-ring{{/unless}}{{/if}}{{/if}}">
+          <svg class="bk-p-serpent" viewBox="0 0 268 268" aria-hidden="true"><defs><path id="bk-serpent-path" d="M70 222 A110 110 0 1 1 198 222"/></defs><path class="bk-sp-cord" d="M70 222 A110 110 0 1 1 198 222"/><path class="bk-sp-core" d="M70 222 A110 110 0 1 1 198 222"/>{{#if runes}}<text class="bk-sp-runes" dy="4.5"><textPath href="#bk-serpent-path" startOffset="50%" text-anchor="middle">{{runes}}</textPath></text>{{/if}}<path class="bk-sp-head" d="M74 214 C60 224 50 240 54 254 C58 262 70 262 78 254 C86 244 88 228 82 216 Z"/><circle class="bk-sp-eye" cx="70" cy="238" r="2.4"/><path class="bk-sp-tongue" d="M56 254 L50 262 M60 257 L58 266"/><path class="bk-sp-tail" d="M198 222 C210 236 222 244 236 246 C222 248 206 244 192 232 Z"/></svg>
+          <div class="bk-p-shot {{#if heardOnly}}heard{{else}}{{#if unknown}}unk{{else}}{{#unless img}}sketch{{/unless}}{{/if}}{{/if}}">{{#if img}}<img src="{{img}}" alt="" />{{else}}{{#if heardOnly}}<svg class="bk-ripple" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="5"/><path d="M-14 -14 A20 20 0 0 0 -14 14" stroke-width="4"/><path d="M14 -14 A20 20 0 0 1 14 14" stroke-width="4"/><path d="M-25 -25 A35 35 0 0 0 -25 25" stroke-width="3.2" opacity=".7"/><path d="M25 -25 A35 35 0 0 1 25 25" stroke-width="3.2" opacity=".7"/><path d="M-35 -35 A50 50 0 0 0 -35 35" stroke-width="2.4" opacity=".4"/><path d="M35 -35 A50 50 0 0 1 35 35" stroke-width="2.4" opacity=".4"/></svg>{{else}}{{#if unknown}}?{{/if}}{{/if}}{{/if}}</div>
+          {{#if deeds.slain}}<div class="bk-slain" title="{{localize "BESTIARY.Deeds.Slain"}}"></div>{{/if}}
+          {{#if ../plate}}<span class="bk-p-plateno" aria-hidden="true">{{../plate.no}}</span>{{#if ../plate.from}}<span class="bk-p-from">{{../plate.from}}</span>{{/if}}{{/if}}
+        </div>
+        <div class="bk-p-deeds">
+          {{#if deeds.slain}}<div class="bk-p-tally">{{{deeds.marks}}}{{{stick}}}</div>{{/if}}
+          <p>{{slainLine}}{{#if fellLine}} <span class="bk-p-fell">{{fellLine}}</span>{{/if}}{{#if awayLine}} <span class="bk-p-away" title="{{escaped.title}}">{{awayLine}}</span>{{/if}}</p>
+        </div>
+        {{#each wanted}}<p class="bk-p-wanted bk-want{{#if hidden}} bk-want-hidden{{/if}}"><b>{{localize "BESTIARY.Wanted.Word"}}</b> {{text}}{{#if hidden}} <em>({{localize "BESTIARY.Bounty.HiddenTag"}}{{#if cover}}: “{{cover}}”{{/if}})</em>{{/if}}{{#if marks.length}} <span class="bk-diamonds">{{#each marks}}<i class="{{#if on}}on{{/if}}"></i>{{/each}}</span>{{/if}}{{#if since}} <small>{{since}}</small>{{/if}}</p>{{/each}}
+        {{#if trophy}}<div class="bk-trophy">{{trophy.title}}{{#if trophy.sub}}<small>{{trophy.sub}}</small>{{/if}}</div>{{/if}}
+        {{#if seenBy}}<p class="bk-seenby">{{seenBy}}</p>{{/if}}
+      </div>
+      {{/with}}{{/if}}
+      {{#if tabs.import}}<div class="bk-p-fixed bk-p-formhead" data-page="0"><h2 class="bk-p-title">{{localize "BESTIARY.Import.Title"}}</h2><p class="bk-p-sub">{{kindsLine}}</p></div>{{/if}}
+      {{#if tabs.look}}<div class="bk-p-fixed bk-p-formhead" data-page="0"><h2 class="bk-p-title">{{localize "BESTIARY.Look.Title"}}</h2><p class="bk-p-sub">{{lookName}}</p></div>{{/if}}
+      <div class="bk-p-text"></div>
+
+      <div class="bk-p-flow" aria-hidden="true">
+        {{#if tabs.contents}}
+        <div class="bk-p-head" data-b="1"><h2 class="bk-p-title">{{#if heading}}{{heading}}{{else}}{{localize "BESTIARY.Index.Title"}}{{/if}}</h2><p class="bk-p-sub">{{kindsLine}}</p>{{#if hasFresh}}<p class="bk-fresh-line">{{localize "BESTIARY.Index.Fresh" count=freshCount}}</p>{{/if}}{{#if isGM}}<p class="bk-dropzone">{{localize "BESTIARY.Index.DropHint"}}</p>{{/if}}</div>
+        {{#unless hasKinds}}<p class="bk-p-empty" data-b="2">{{localize "BESTIARY.Index.Empty"}}</p>{{#each howFills}}<div class="bk-p-how" data-b="3"><i class="bk-p-seal {{id}}">{{numeral}}</i><span><b>{{label}}</b> {{text}}</span></div>{{/each}}{{/unless}}
+        <p class="bk-p-empty bk-nohit" data-b="4" {{#unless noHit}}hidden{{/unless}}>{{localize "BESTIARY.Index.NoHit"}}</p>
+        {{#each groups}}
+        <div class="bk-p-group" data-b="10" data-keep="1" data-group="{{id}}" {{#unless hit}}hidden{{/unless}}>{{label}}</div>
+        {{#each rows}}
+        <div class="bk-p-row {{#if hidden}}hidden-kind{{/if}}" data-b="11" data-group="{{group}}" data-action="pick" data-key="{{key}}" data-search="{{searchText}}" data-filters="{{filterFlags}}" tabindex="0" role="button" {{#unless hit}}hidden{{/unless}}>
+          <span class="bk-p-seals">{{#each dots}}<i class="bk-p-seal {{band}} {{#unless on}}off{{/unless}}" title="{{title}}"></i>{{/each}}</span>
+          <span class="bk-p-rowname"><span class="bk-pen {{#if unknown}}bk-p-unk{{/if}}">{{name}}</span>{{#if pack}} <span class="bk-pack" title="{{localize "BESTIARY.Index.PackHint"}}">×{{pack}}</span>{{/if}}{{#if fresh}} <span class="bk-new" title="{{localize "BESTIARY.Index.NewHint"}}">{{localize "BESTIARY.Index.New"}}</span>{{/if}}{{#if slainWords}}<small>{{slainWords}}</small>{{/if}}{{#if alias}}<small>{{alias}}</small>{{/if}}</span>
+          <span class="bk-p-leader" aria-hidden="true"></span><span class="bk-p-pg">{{folio}}</span>
+        </div>
+        {{/each}}
+        {{/each}}
+        <div class="bk-p-group" data-b="90" data-keep="1">{{localize "BESTIARY.Page.AtBack"}}</div>
+        {{#each back}}<div class="bk-p-row bk-p-backrow" data-b="91" data-action="page" data-tab="{{id}}" tabindex="0" role="button"><span class="bk-p-rowname">{{name}}{{#if waiting}} <span class="bk-waiting" title="{{waitingHint}}">{{waiting}}</span>{{/if}}</span><span class="bk-p-leader" aria-hidden="true"></span><span class="bk-p-pg">{{folio}}</span></div>{{/each}}
+        {{/if}}
+
+        {{#if tabs.creatures}}{{#with entry}}
+        <p class="bk-p-open" data-b="1">{{opening}}</p>
+        {{#if tale}}<p class="bk-p-tale" data-b="2">{{localize "BESTIARY.Entry.Tale"}} “{{tale}}”</p>{{/if}}
+        {{#each shapes}}<p class="bk-shape-seal" data-b="3"><b>{{initial}}</b>{{line}}</p>{{/each}}
+        {{#unless unknown}}
+        {{#each bands}}
+        <div class="bk-p-rubric {{id}} {{#unless held}}lock{{/unless}}" data-b="20" data-keep="1" data-band="{{id}}"><i class="bk-p-seal {{id}} {{#unless held}}off{{/unless}}">{{numeral}}</i><span title="{{label}}: {{hint}}">{{rubric}}</span></div>
+        {{#if held}}
+          {{#each lines}}<p class="bk-p-fact" data-b="21" data-band="{{../id}}">{{this}}</p>{{/each}}
+          {{#if empty}}<p class="bk-p-yet" data-b="21" data-band="{{id}}">{{localize "BESTIARY.Band.Nothing"}}</p>{{/if}}
+          <div class="bk-p-by" data-b="23" data-band="{{id}}"><small>{{by}}</small>{{#if signer}}<span class="bk-sig"><span class="bk-sig-name"><span class="bk-pen">{{signer}}</span></span><svg class="bk-flourish" viewBox="0 0 110 12" aria-hidden="true"><path pathLength="1" d="M4 8 C 30 1, 60 11, 106 3"/></svg></span>{{/if}}</div>
+          {{#each lore}}<p class="bk-p-lore" data-b="22" data-band="{{../id}}">“{{this}}”</p>{{/each}}
+          {{#if loreFrom}}<p class="bk-p-lorefrom" data-b="24" data-band="{{id}}"><small>{{loreFrom}}</small></p>{{/if}}
+        {{else}}<p class="bk-p-yet" data-b="21" data-band="{{id}}">{{localize "BESTIARY.Band.NotKnown"}} {{locked}}</p>{{/if}}
+        {{/each}}
+        {{#if struck.length}}
+        <div class="bk-p-rubric struck" data-b="30" data-keep="1"><span>{{localize "BESTIARY.Struck.Rubric"}}</span></div>
+        <div class="bk-struck" data-b="31">{{#each struck}}<span class="bk-chip {{how}}" title="{{title}}"><b>{{label}}</b><i>{{word}}</i></span>{{/each}}</div>
+        {{#each struckBy}}<p class="bk-p-struckby" data-b="32"><small>{{this}}</small></p>{{/each}}
+        {{/if}}
+        {{/unless}}
+        <div class="bk-p-split" data-b="40" data-keep="1" aria-hidden="true"><svg class="bk-p-knotline" viewBox="0 0 180 24"><use href="#bk-knotline"/></svg></div>
+        {{#each glosses}}
+        <div class="bk-p-note {{#if isTrue}}true{{/if}} {{#if isFalse}}false{{/if}}" data-b="41" data-id="{{id}}"><span class="bk-hand">{{#if isFalse}}<s>{{text}}</s>{{else}}{{text}}{{/if}} <small>{{byName}}, {{when}}{{#if edited}} · {{localize "BESTIARY.Notes.Edited"}}{{/if}}</small></span>{{#if stamp}}<span class="bk-stamp {{#if isTrue}}true{{/if}}{{#if isFalse}}false{{/if}}" title="{{stamp}}">{{stamp}}</span>{{/if}}</div>
+        {{else}}<p class="bk-p-yet bk-p-nonotes" data-b="41">{{localize "BESTIARY.Notes.None"}}</p>
+        {{/each}}
+        {{/with}}{{/if}}
+
+        {{#if tabs.notes}}
+        <div class="bk-p-head" data-b="1"><h2 class="bk-p-title">{{localize "BESTIARY.Notes.Title"}}</h2></div>
+        {{#unless hasNotes}}<p class="bk-p-empty" data-b="2">{{localize "BESTIARY.Notes.Empty"}}</p>{{/unless}}
+        {{#each noteGroups}}
+        <div class="bk-p-ngroup" data-b="10" data-keep="1"><span class="bk-p-mini {{#unless img}}sketch{{/unless}}">{{#if img}}<img src="{{img}}" alt="" />{{/if}}</span><button type="button" class="bk-link" data-action="pick" data-key="{{key}}">{{kind}}</button></div>
+        {{#each rows}}<div class="bk-p-note {{#if isTrue}}true{{/if}} {{#if isFalse}}false{{/if}}" data-b="11" data-id="{{id}}"><span class="bk-hand">{{#if isFalse}}<s>{{text}}</s>{{else}}{{text}}{{/if}} <small>{{byName}}, {{when}}</small></span>{{#if isTrue}}<span class="bk-stamp true" title="{{stamp}}">{{stamp}}</span>{{/if}}{{#if isFalse}}<span class="bk-stamp false" title="{{stamp}}">{{stamp}}</span>{{/if}}{{#unless isTrue}}{{#unless isFalse}}<span class="bk-p-open-note">{{stamp}}</span>{{/unless}}{{/unless}}</div>{{/each}}
+        {{/each}}
+        {{/if}}
+
+        {{#if tabs.tally}}
+        <div class="bk-p-head" data-b="1"><h2 class="bk-p-title">{{localize "BESTIARY.Tally.Title"}}</h2>
+          <div class="bk-totals"><div><span class="k">{{localize "BESTIARY.Tally.Kinds"}}</span><span class="v">{{totals.kinds}}</span></div><div><span class="k">{{localize "BESTIARY.Tally.KillsAll"}}</span><span class="v">{{totals.slain}}</span></div><div><span class="k">{{localize "BESTIARY.Tally.FellAll"}}</span><span class="v">{{totals.fell}}</span></div></div></div>
+        {{#if tally.heroes.length}}<div class="bk-heroes" data-b="2">{{#each tally.heroes}}<div class="bk-hero {{#if on}}on{{/if}}" data-action="tallyFilter" data-filter="{{filter}}" tabindex="0" role="button" aria-pressed="{{#if on}}true{{else}}false{{/if}}"><span class="bk-face">{{#if img}}<img src="{{img}}" alt="" />{{else}}{{initials}}{{/if}}</span><b class="bk-hero-name">{{name}}</b>{{#if strokes}}<span class="bk-hero-strokes">{{{strokes}}}</span>{{/if}}<span class="bk-hero-counts">{{#if slain}}<span class="bk-num">{{slain}}</span> {{localize "BESTIARY.Tally.SlainWord"}}{{/if}}{{#if fell}}{{#if slain}} · {{/if}}{{localize "BESTIARY.Tally.FellWord"}} <span class="bk-num">{{fell}}</span>{{/if}}</span>{{#if ../tally.hasMarks}}{{#if marks}}<small class="bk-hero-marks">{{marks}}</small>{{/if}}{{/if}}</div>{{/each}}</div>{{/if}}
+        {{#if tally.kinds.length}}<div class="bk-p-rank bk-p-rankhead" data-b="3" data-keep="1"><span>{{localize "BESTIARY.Tally.Creature"}}</span><span class="num">{{localize "BESTIARY.Tally.Slain"}}</span><span class="num">{{localize "BESTIARY.Tally.FelledUs"}}</span></div>
+        {{#each tally.kinds}}<div class="bk-p-rank {{#if on}}on{{/if}}" data-b="4" data-action="tallyFilter" data-filter="{{filter}}" tabindex="0" role="button" aria-pressed="{{#if on}}true{{else}}false{{/if}}"><span>{{name}}</span><span class="num">{{slain}}</span><span class="num">{{fell}}</span></div>{{/each}}{{/if}}
+        <div class="bk-p-group" data-b="5" data-keep="1">{{#if tally.filtered}}{{tally.name}}{{else}}{{localize "BESTIARY.Tally.Everything"}}{{/if}}</div>
+        {{#unless hasTally}}<p class="bk-p-empty" data-b="6">{{localize "BESTIARY.Tally.Empty"}}</p>{{/unless}}
+        {{#each tally.groups}}
+        <div class="bk-p-when bk-tally-when" data-b="7" data-keep="1">{{label}}</div>
+        {{#each rows}}<div class="bk-p-log {{#if fell}}fell{{/if}}" data-b="8" data-hero="{{hero}}" data-kind="{{key}}"><span><b>{{title}}</b>{{#if blow}}<small>{{blow}}</small>{{/if}}</span>{{#if canFix}}<span class="bk-judge"><button type="button" class="bk-icon" data-action="deedEdit" data-key="{{key}}" data-list="{{list}}" data-i="{{i}}" title="{{localize "BESTIARY.Tally.Change"}}"><i class="fa-solid fa-pen"></i></button><button type="button" class="bk-icon" data-action="deedRemove" data-key="{{key}}" data-list="{{list}}" data-i="{{i}}" title="{{localize "BESTIARY.Tally.Strike"}}"><i class="fa-solid fa-trash"></i></button></span>{{/if}}</div>{{/each}}
+        {{/each}}
+        {{/if}}
+      </div>
+
+      <div class="bk-p-foot"><span class="bk-p-folio">{{at.left}}</span>{{#if at.prev}}<button type="button" class="bk-p-turn back" data-action="turn" data-dir="-1" title="{{localize "BESTIARY.Page.Back"}}">‹ {{#if at.prev.over}}{{at.prev.name}}{{else}}{{at.prev.name}}{{/if}}</button>{{/if}}{{#if single}}{{#if at.next}}<button type="button" class="bk-p-turn on" data-action="turn" data-dir="1" title="{{localize "BESTIARY.Page.On"}}">{{#if at.next.over}}{{localize "BESTIARY.Page.Over"}}{{else}}{{at.next.name}}{{/if}} ›</button>{{/if}}{{/if}}</div>
+      {{#if at.prev}}<button type="button" class="bk-p-corner back" data-action="turn" data-dir="-1" aria-label="{{localize "BESTIARY.Page.Back"}}"></button>{{/if}}
+    </div>
+
+    <div class="bk-gutter"></div>
+
+    <div class="bk-page bk-right">
+      <i class="bk-p-margin" aria-hidden="true"></i>
+      <div class="bk-p-runes top" aria-hidden="true">{{runeBand}}</div><div class="bk-p-runes foot" aria-hidden="true">{{runeBand}}</div>
+      <svg class="bk-p-knot tr" viewBox="0 0 46 46" aria-hidden="true"><use href="#bk-knot"/></svg><svg class="bk-p-knot br" viewBox="0 0 46 46" aria-hidden="true"><use href="#bk-knot"/></svg>
+      <i class="bk-p-bones" aria-hidden="true"></i><svg class="bk-p-hand" viewBox="0 0 30 34" aria-hidden="true"><use href="#bk-hand"/></svg><i class="bk-p-frame" aria-hidden="true"></i><div class="bk-p-runhead" aria-hidden="true">{{pageHead.right}}</div>
+      {{#if formPage}}<div class="bk-scroll"><div class="bk-pg bk-main">
+        {{#if tabs.import}}
+          <p class="bk-muted">{{localize "BESTIARY.Import.Lead"}} <button type="button" class="bk-tiny" data-action="standard">{{localize "BESTIARY.Import.Standard"}}</button></p>
+
+          <div class="bk-sc">{{localize "BESTIARY.Import.AiTitle"}}</div>
+          <p>{{localize "BESTIARY.Import.AiLead"}}</p>
+          <div class="bk-ticks">
+            <label><input type="checkbox" id="bk-f-owed" {{#if importing.hasOwed}}checked{{else}}disabled{{/if}} /><span class="bk-box"></span> {{localize "BESTIARY.Import.TickOwed" n=importing.owed}}</label>
+            <label><input type="checkbox" id="bk-f-voice" checked /><span class="bk-box"></span> {{localize "BESTIARY.Import.TickVoice"}}</label>
+            <label><input type="checkbox" id="bk-f-example" checked /><span class="bk-box"></span> {{localize "BESTIARY.Import.TickExample"}}</label>
+          </div>
+          <div class="bk-more"><label for="bk-f-more">{{localize "BESTIARY.Import.More"}}</label><input type="text" id="bk-f-more" class="bk-line" placeholder="{{localize "BESTIARY.Import.MoreHint"}}" /></div>
+          <div class="bk-acts"><button type="button" class="bk-small" data-action="formulaCopy"><i class="fa-solid fa-copy"></i> {{localize "BESTIARY.Import.Copy"}}</button><button type="button" class="bk-small" data-action="formulaSave"><i class="fa-solid fa-download"></i> {{localize "BESTIARY.Import.Save"}}</button></div>
+
+          <div class="bk-sc">{{localize "BESTIARY.Import.PasteTitle"}}</div>
+          {{#if importing.hasBooks}}<div class="bk-acts bk-books"><span class="bk-muted">{{localize "BESTIARY.Import.Books"}}</span>{{#each importing.books}}<button type="button" class="bk-small" data-action="bookLoad" data-url="{{url}}"><i class="fa-solid fa-book"></i> {{label}}</button>{{/each}}</div>{{/if}}
+          {{#if importing.plan}}
+            <div class="bk-plan">
+              <p><b>{{localize "BESTIARY.Import.PlanLead" total=importing.plan.total}}</b> {{localize "BESTIARY.Import.PlanCounts" join=importing.plan.join make=importing.plan.make lines=importing.plan.lines}}</p>
+              <ul class="bk-plan-rows">{{#each importing.plan.rows}}<li><b>{{name}}</b> {{#if join}}{{localize "BESTIARY.Import.RowJoin" page=page}}{{else}}{{localize "BESTIARY.Import.RowMake"}}{{/if}}{{#if lineWords}} · {{lineWords}}{{/if}}{{#if alias}} · {{localize "BESTIARY.Import.RowAlias" alias=alias}}{{/if}}{{#if tale}} · {{localize "BESTIARY.Import.RowTale"}}{{/if}}{{#if picture}} · {{localize "BESTIARY.Import.RowPicture"}}{{/if}}</li>{{/each}}</ul>
+              {{#if importing.hasErrors}}<p class="bk-muted">{{localize "BESTIARY.Import.Skipped"}} {{#each importing.errors}}{{this}}; {{/each}}</p>{{/if}}
+              <div class="bk-acts"><button type="button" class="bk-small" data-action="importGo"><i class="fa-solid fa-book-medical"></i> {{localize "BESTIARY.Import.Go" total=importing.plan.total}}</button><button type="button" class="bk-small" data-action="importBack">{{localize "BESTIARY.Import.Back"}}</button></div>
+            </div>
+          {{else}}
+            <textarea id="bk-import" class="bk-paste" rows="9" placeholder="{{localize "BESTIARY.Import.Placeholder"}}">{{importing.text}}</textarea>
+            {{#if importing.hasErrors}}<p class="bk-muted">{{localize "BESTIARY.Import.CouldNotRead"}} {{#each importing.errors}}{{this}}; {{/each}}</p>{{/if}}
+            <div class="bk-acts"><button type="button" class="bk-small" data-action="importCheck"><i class="fa-solid fa-list-check"></i> {{localize "BESTIARY.Import.Check"}}</button><label class="bk-tick"><input type="checkbox" id="bk-import-replace" {{#if importing.replace}}checked{{/if}} /><span class="bk-box"></span> {{localize "BESTIARY.Import.Replace"}}</label></div>
+          {{/if}}
+          {{#if importing.note}}<p class="bk-note" role="status">{{importing.note}}</p>{{/if}}
+
+          <div class="bk-sc">{{localize "BESTIARY.Import.FilesTitle"}}</div>
+          <p class="bk-muted">{{localize "BESTIARY.Import.FilesLead"}}</p>
+          <div class="bk-acts">
+            {{#if importing.hasKinds}}<button type="button" class="bk-small" data-action="entriesSave"><i class="fa-solid fa-download"></i> {{localize "BESTIARY.Import.EntriesSave"}}</button>
+            <button type="button" class="bk-small" data-action="bookSave"><i class="fa-solid fa-download"></i> {{localize "BESTIARY.Import.BookSave"}}</button>{{/if}}
+            <button type="button" class="bk-small" data-action="bookFileLoad"><i class="fa-solid fa-file-import"></i> {{localize "BESTIARY.Import.BookLoad"}}</button>
+            <input type="file" id="bk-book-file" accept="application/json,.json" />
+          </div>
+          {{#if importing.before}}<p class="bk-muted bk-before">{{localize "BESTIARY.Import.BookBefore" when=importing.before.when n=importing.before.n}} <button type="button" class="bk-tiny" data-action="bookBack">{{localize "BESTIARY.Import.BookBack"}}</button></p>{{/if}}
+        {{/if}}
+
+        {{#if tabs.look}}
+          <div class="bk-look">
+            <p class="bk-muted">{{localize "BESTIARY.Look.Lead"}}</p>
+            {{#if lookView.hasReady}}<div class="bk-sc">{{localize "BESTIARY.Look.Ready"}}</div>
+            <div class="bk-muted">{{localize "BESTIARY.Short.LookReady"}} <details class="bk-help"><summary title="{{localize 'BESTIARY.Short.Help'}}" aria-label="{{localize 'BESTIARY.Short.Help'}}">?</summary><span class="bk-help-full">{{localize "BESTIARY.Look.ReadyHint"}}</span></details></div>
+            <div class="bk-ready">{{#with lookView.own}}<div class="bk-ready-row"><span class="bk-ready-name">{{label}}</span><div class="bk-minis"><button type="button" class="bk-mini-btn {{#if on}}on{{/if}}" data-action="lookReset" {{#if on}}aria-pressed="true"{{/if}}><span class="bk-mini" style="{{mini}}"><i>{{word}}</i><i></i></span></button></div></div>{{/with}}{{#each lookView.ready}}<div class="bk-ready-row" data-name="{{name}}"><span class="bk-ready-name">{{name}}</span><div class="bk-minis">{{#each looks}}<button type="button" class="bk-mini-btn {{#if on}}on{{/if}}" data-action="lookReady" data-id="{{id}}" {{#if on}}aria-pressed="true"{{/if}}><span class="bk-mini" style="{{mini}}"><i>{{word}}</i><i></i></span><span class="bk-mini-name">{{label}}</span></button>{{/each}}</div></div>{{/each}}</div>{{/if}}
+            {{#if lookView.canPutBack}}<p class="bk-muted bk-before">{{localize "BESTIARY.Look.Before"}} <button type="button" class="bk-tiny" data-action="lookBack">{{localize "BESTIARY.Look.Back"}}</button></p>{{/if}}
+            <div class="bk-sc">{{localize "BESTIARY.Look.Words"}}</div>
+            <div class="bk-look-grid">{{#each lookView.words}}<div class="bk-field"><label for="bk-l-{{id}}">{{label}}</label><input type="text" id="bk-l-{{id}}" class="bk-line" value="{{value}}" maxlength="80" placeholder="{{localize "BESTIARY.Look.Own"}}" /></div>{{/each}}</div>
+            <div class="bk-sc">{{localize "BESTIARY.Look.Style"}}</div>
+            <div class="bk-muted">{{localize "BESTIARY.Short.LookStyle"}} <details class="bk-help"><summary title="{{localize 'BESTIARY.Short.Help'}}" aria-label="{{localize 'BESTIARY.Short.Help'}}">?</summary><span class="bk-help-full">{{localize "BESTIARY.Look.StyleHint"}}</span></details></div>
+            <div class="bk-look-grid"><div class="bk-field"><label for="bk-l-style">{{localize "BESTIARY.Look.F.style"}}</label><select id="bk-l-style" class="bk-line">{{#each lookView.styles}}<option value="{{id}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select></div><div class="bk-field"><label for="bk-l-motion">{{localize "BESTIARY.Look.F.motion"}}</label><select id="bk-l-motion" class="bk-line">{{#each lookView.motions}}<option value="{{id}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select></div></div>
+            <div class="bk-sc">{{localize "BESTIARY.Look.Pictures"}}</div>
+            <p class="bk-muted">{{localize "BESTIARY.Look.PicturesHint"}}</p>
+            <div class="bk-look-grid">{{#each lookView.pictures}}<div class="bk-field"><label for="bk-l-{{id}}">{{label}}</label><div class="bk-file"><input type="text" id="bk-l-{{id}}" class="bk-line" value="{{value}}" placeholder="{{localize "BESTIARY.Look.Own"}}" /><button type="button" class="bk-tiny" data-action="lookBrowse" data-field="{{id}}">{{localize "BESTIARY.Look.Browse"}}</button><button type="button" class="bk-tiny" data-action="lookClear" data-field="{{id}}" title="{{localize "BESTIARY.Look.ClearHint"}}">✕</button></div></div>{{/each}}</div>
+            <div class="bk-look-grid">{{#each lookView.scales}}<div class="bk-field"><label for="bk-l-{{id}}">{{label}}</label><input type="number" id="bk-l-{{id}}" class="bk-line" value="{{value}}" min="200" max="4000" step="50" /></div>{{/each}}</div>
+            <div class="bk-sc">{{localize "BESTIARY.Look.Type"}}</div>
+            <p class="bk-muted">{{localize "BESTIARY.Look.TypeHint"}}</p>
+            <div class="bk-look-grid">{{#each lookView.fonts}}<div class="bk-field"><label for="bk-l-{{id}}">{{label}}</label><input type="text" id="bk-l-{{id}}" class="bk-line" list="bk-fonts" value="{{value}}" placeholder="{{localize "BESTIARY.Look.Own"}}" /></div>{{/each}}</div>
+            <datalist id="bk-fonts">{{#each lookView.fontNames}}<option value="{{this}}"></option>{{/each}}</datalist>
+            <div class="bk-sc">{{localize "BESTIARY.Look.Inks"}}</div>
+            <div class="bk-inks">{{#each lookView.colours}}<label class="bk-ink"><input type="color" id="bk-l-{{id}}" value="{{value}}" /> {{label}}</label>{{/each}}</div>
+            <div class="bk-sc">{{localize "BESTIARY.Look.Props"}}</div>
+            <div class="bk-ticks">{{#each lookView.switches}}<label><input type="checkbox" id="bk-l-{{id}}" {{#if on}}checked{{/if}} /><span class="bk-box"></span> {{label}}</label>{{/each}}</div>
+            <div class="bk-acts">
+              <button type="button" class="bk-small" data-action="lookSave"><i class="fa-solid fa-check"></i> {{localize "BESTIARY.Look.Save"}}</button>
+              {{#unless lookView.isDefault}}<button type="button" class="bk-small" data-action="lookReset">{{localize "BESTIARY.Look.Reset"}}</button>{{/unless}}
+              <button type="button" class="bk-small" data-action="lookFileSave"><i class="fa-solid fa-download"></i> {{localize "BESTIARY.Look.FileSave"}}</button>
+              <button type="button" class="bk-small" data-action="lookFileLoad"><i class="fa-solid fa-file-import"></i> {{localize "BESTIARY.Look.FileLoad"}}</button>
+              <input type="file" id="bk-look-file" accept="application/json,.json" />
+            </div>
+            {{#if lookView.note}}<p class="bk-note" role="status">{{lookView.note}}</p>{{/if}}
+            <p class="bk-note bk-preview" role="status" hidden>{{localize "BESTIARY.Look.Previewing"}}</p>
+          </div>
+        {{/if}}
+
+      </div></div>{{else}}<div class="bk-p-text"></div>{{/if}}
+      {{#unless at.blank}}<div class="bk-p-foot"><span class="bk-p-folio">{{at.right}}</span>{{#if at.next}}<button type="button" class="bk-p-turn on" data-action="turn" data-dir="1" title="{{localize "BESTIARY.Page.On"}}">{{#if at.next.over}}{{localize "BESTIARY.Page.Over"}}{{else}}{{at.next.name}}{{/if}} ›</button>{{/if}}</div>{{else}}{{#if at.next}}<div class="bk-p-foot"><button type="button" class="bk-p-turn on" data-action="turn" data-dir="1" title="{{localize "BESTIARY.Page.On"}}">{{at.next.name}} ›</button></div>{{/if}}{{/unless}}
+      {{#if at.next}}<button type="button" class="bk-p-corner on" data-action="turn" data-dir="1" aria-label="{{localize "BESTIARY.Page.On"}}"></button>{{/if}}
+    </div>
+
+  </div>
+
+  <nav class="bk-strip" aria-label="{{localize "BESTIARY.Page.Strip"}}">
+    <button type="button" class="bk-s-btn bk-s-arrow" data-action="turn" data-dir="-1" {{#unless at.prev}}disabled{{/unless}} aria-label="{{localize "BESTIARY.Page.Back"}}"{{#if at.prev}} data-tooltip="{{at.prev.name}}"{{/if}}><i class="fa-solid fa-chevron-left"></i></button>
+    <span class="bk-s-folio" title="{{folioWords}}">{{folioText}}</span>
+    <button type="button" class="bk-s-btn bk-s-arrow" data-action="turn" data-dir="1" {{#unless at.next}}disabled{{/unless}} aria-label="{{localize "BESTIARY.Page.On"}}"{{#if at.next}} data-tooltip="{{at.next.name}}"{{/if}}><i class="fa-solid fa-chevron-right"></i></button>
+    <button type="button" class="bk-s-btn {{#if tabs.contents}}on{{/if}}" data-action="page" data-tab="contents" aria-pressed="{{#if tabs.contents}}true{{else}}false{{/if}}">{{localize "BESTIARY.Page.Contents"}}</button>
+    <input type="text" id="bk-search" class="bk-s-find" placeholder="{{localize "BESTIARY.Page.Find"}} · {{count}}" value="{{search}}" autocomplete="off" aria-label="{{localize "BESTIARY.Page.Find"}}" />
+    {{#if chips.length}}<span class="bk-s-chips" role="group" aria-label="{{localize "BESTIARY.Index.ChipsLabel"}}">{{#each chips}}<button type="button" class="bk-s-btn bk-s-chip {{#if on}}on{{/if}}" data-action="chip" data-chip="{{id}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{label}} <b>{{count}}</b></button>{{/each}}</span>{{/if}}
+    {{#if drawerFor}}<button type="button" class="bk-s-btn bk-s-this {{#if drawer}}on{{/if}}" data-action="drawer" aria-expanded="{{#if drawer}}true{{else}}false{{/if}}" title="{{localize "BESTIARY.Page.ThisHint"}}">{{#if isGM}}{{localize "BESTIARY.Page.ThisGM"}}{{else}}{{localize "BESTIARY.Page.This"}}{{/if}}{{#if drawerBadge}} <span class="bk-waiting">{{drawerBadge}}</span>{{/if}}</button>{{/if}}
+  </nav>
+
+  {{#if drawer}}
+  <aside class="bk-drawer" role="dialog" aria-label="{{#if isGM}}{{localize "BESTIARY.Page.ThisGM"}}{{else}}{{localize "BESTIARY.Page.This"}}{{/if}}">
+    <header class="bk-d-plate"><span class="bk-d-title">{{#if tabs.creatures}}{{entry.name}}{{else}}{{localize "BESTIARY.Tally.Title"}}{{/if}}</span><span class="bk-d-word">{{#if isGM}}{{localize "BESTIARY.Page.ThisGM"}}{{else}}{{localize "BESTIARY.Page.This"}}{{/if}}</span><button type="button" class="bk-d-close" data-action="drawer" aria-label="{{localize "BESTIARY.Page.Close"}}"><i class="fa-solid fa-xmark"></i></button></header>
+    <div class="bk-d-body">
+      {{#if tabs.creatures}}{{#with entry}}
+      {{#if isGM}}
+      <section class="bk-d-sec"><h4>{{localize "BESTIARY.Drawer.Tell"}}</h4>
+        {{#each bands}}<div class="bk-d-row"><i class="bk-p-seal {{id}} {{#unless held}}off{{/unless}}">{{numeral}}</i><span class="bk-d-label">{{label}}<small>{{#if held}}{{by}}{{else}}{{hint}}{{/if}}</small></span>{{#if canTell}}<button type="button" class="bk-d-btn" data-action="tell" data-band="{{id}}">{{localize "BESTIARY.GM.Tell"}}</button>{{/if}}{{#if canTakeBack}}<button type="button" class="bk-d-btn" data-action="takeBack" data-band="{{id}}" data-tooltip="BESTIARY.GM.TakeBackHint">{{localize "BESTIARY.GM.TakeBack"}}</button>{{/if}}{{#if read}}<button type="button" class="bk-d-btn" data-action="unread" data-read="{{read}}" data-tooltip="BESTIARY.Unread.Hint">{{localize "BESTIARY.GM.TakeBack"}}</button>{{/if}}</div>{{/each}}
+      </section>
+      <section class="bk-d-sec"><h4>{{localize "BESTIARY.Drawer.Notes"}}</h4>
+        {{#each notes}}<div class="bk-d-row bk-q" data-id="{{id}}"><span class="bk-d-label bk-d-hand">{{text}}<small>{{byName}}, {{when}}{{#if stamp}} · {{stamp}}{{/if}}</small></span><span class="bk-judge">{{#unless isTrue}}<button type="button" class="bk-icon" data-action="judge" data-id="{{id}}" data-verdict="true" title="{{localize "BESTIARY.Notes.JudgeTrue"}}"><i class="fa-solid fa-check"></i></button>{{/unless}}{{#unless isFalse}}<button type="button" class="bk-icon" data-action="judge" data-id="{{id}}" data-verdict="false" title="{{localize "BESTIARY.Notes.JudgeFalse"}}"><i class="fa-solid fa-xmark"></i></button>{{/unless}}{{#if stamp}}<button type="button" class="bk-icon" data-action="judge" data-id="{{id}}" data-verdict="" title="{{localize "BESTIARY.Notes.Unjudge"}}"><i class="fa-solid fa-rotate-left"></i></button>{{/if}}<button type="button" class="bk-icon" data-action="unnote" data-id="{{id}}" title="{{localize "BESTIARY.Notes.Remove"}}"><i class="fa-solid fa-trash"></i></button></span></div>{{else}}<p class="bk-d-hint">{{localize "BESTIARY.Notes.None"}}</p>{{/each}}
+      </section>
+      {{#if dossiers.length}}<section class="bk-d-sec"><h4>{{localize "BESTIARY.Drawer.Dossiers"}}</h4>
+        {{#each dossiers}}<div class="bk-d-row"><span class="bk-d-label">{{name}}</span><button type="button" class="bk-d-btn" data-action="dossier" data-key="{{key}}" data-tooltip="BESTIARY.Drawer.DossierHint">{{localize "BESTIARY.Drawer.Dossier"}}</button></div>{{/each}}
+      </section>{{/if}}
+      {{else}}
+      {{#if mine.length}}<section class="bk-d-sec"><h4>{{localize "BESTIARY.Drawer.Mine"}}</h4>
+        {{#each mine}}<div class="bk-d-row bk-q {{#if editing}}bk-q-edit{{/if}}" data-id="{{id}}">{{#if editing}}<span class="bk-amend"><textarea id="bk-amend" rows="2" maxlength="500">{{text}}</textarea><span class="bk-acts"><button type="button" class="bk-d-btn bk-d-main" data-action="noteAmend" data-id="{{id}}">{{localize "BESTIARY.Notes.Save"}}</button><button type="button" class="bk-d-btn" data-action="noteEditCancel">{{localize "BESTIARY.Notes.Cancel"}}</button></span></span>{{else}}<span class="bk-d-label bk-d-hand">{{text}}<small>{{when}}</small></span><span class="bk-judge"><button type="button" class="bk-icon" data-action="noteEdit" data-id="{{id}}" title="{{localize "BESTIARY.Notes.Edit"}}"><i class="fa-solid fa-pen"></i></button><button type="button" class="bk-icon" data-action="unnote" data-id="{{id}}" title="{{localize "BESTIARY.Notes.Withdraw"}}"><i class="fa-solid fa-trash"></i></button></span>{{/if}}</div>{{/each}}
+      </section>{{/if}}
+      {{#if canRecallAny}}<section class="bk-d-sec"><h4>{{localize "BESTIARY.Drawer.Recall"}}</h4>
+        {{#each bands}}{{#if canRecall}}<div class="bk-d-row"><i class="bk-p-seal {{id}} off">{{numeral}}</i><span class="bk-d-label">{{label}}<small>{{recallLine}}</small></span><button type="button" class="bk-d-btn" data-action="recall" data-band="{{id}}">{{localize "BESTIARY.Recall.Try"}}</button></div>{{/if}}{{/each}}
+      </section>{{/if}}
+      {{/if}}
+      <section class="bk-d-sec"><h4>{{localize "BESTIARY.Drawer.Write"}}</h4>
+        <div class="bk-d-write"><textarea id="bk-note" rows="3" maxlength="500" placeholder="{{localize "BESTIARY.Notes.Placeholder"}}"></textarea><button type="button" class="bk-d-btn bk-d-main" data-action="noteSave">{{localize "BESTIARY.Notes.Add"}}</button></div>
+      </section>
+      {{#if canName}}<section class="bk-d-sec"><h4>{{localize "BESTIARY.Drawer.Name"}}</h4>
+        <div class="bk-d-field"><input type="text" id="bk-alias" placeholder="{{localize "BESTIARY.Entry.AliasHint"}}" value="{{alias}}" maxlength="80" /><button type="button" class="bk-d-btn" data-action="aliasSave">{{localize "BESTIARY.Notes.Save"}}</button></div>
+      </section>{{/if}}
+      {{#if canDraw}}<section class="bk-d-sec"><h4>{{localize "BESTIARY.Drawer.Picture"}}</h4>
+        <div class="bk-d-acts"><button type="button" class="bk-d-btn" data-action="picture">{{localize "BESTIARY.Entry.Picture"}}</button>{{#if ownPicture}}<button type="button" class="bk-d-btn" data-action="pictureClear" title="{{localize "BESTIARY.Entry.PictureClearHint"}}">{{localize "BESTIARY.Entry.PictureClear"}}</button>{{/if}}{{#if isGM}}<button type="button" class="bk-d-btn" data-action="shadow" title="{{localize "BESTIARY.Entry.ShadowHint"}}">{{localize "BESTIARY.Entry.Shadow"}}</button>{{#if shadow}}<button type="button" class="bk-d-btn" data-action="shadowClear">{{localize "BESTIARY.Entry.ShadowClear"}}</button>{{/if}}{{/if}}</div>
+      </section>{{/if}}
+      {{#if isGM}}
+      <section class="bk-d-sec"><h4>{{localize "BESTIARY.Drawer.Bounty"}}</h4>
+        <div class="bk-d-acts"><button type="button" class="bk-d-btn" data-action="wantedSave"><i class="fa-solid fa-scroll"></i> {{#if hasBounty}}{{localize "BESTIARY.Bounty.Edit"}}{{else}}{{localize "BESTIARY.Bounty.Post"}}{{/if}}</button></div>
+      </section>
+      <section class="bk-d-sec"><h4>{{localize "BESTIARY.Drawer.GmNote"}}</h4>
+        <div class="bk-d-write"><textarea id="bk-gmnote" rows="3" maxlength="2000" placeholder="{{localize "BESTIARY.GM.NoteHint"}}">{{gmNote}}</textarea><button type="button" class="bk-d-btn" data-action="gmNoteSave">{{localize "BESTIARY.Notes.Save"}}</button></div>
+      </section>
+      <section class="bk-d-sec"><h4>{{localize "BESTIARY.Drawer.Page"}}</h4>
+        <div class="bk-d-acts">
+          {{#if mystery}}<button type="button" class="bk-d-btn" data-action="mystery" data-on="false" title="{{localize "BESTIARY.GM.MysteryLiftHint"}}"><i class="fa-solid fa-eye"></i> {{localize "BESTIARY.GM.MysteryLift"}}</button>{{else}}<button type="button" class="bk-d-btn" data-action="mystery" data-on="true" title="{{localize "BESTIARY.GM.MysteryHint"}}"><i class="fa-regular fa-eye-slash"></i> {{localize "BESTIARY.GM.Mystery"}}</button>{{/if}}
+          {{#if hidden}}<button type="button" class="bk-d-btn" data-action="hide" data-on="false" title="{{localize "BESTIARY.GM.ShowHint"}}"><i class="fa-solid fa-book"></i> {{localize "BESTIARY.GM.Show"}}</button>{{else}}<button type="button" class="bk-d-btn" data-action="hide" data-on="true"><i class="fa-regular fa-book"></i> {{localize "BESTIARY.GM.Hide"}}</button>{{/if}}
+          <button type="button" class="bk-d-btn danger" data-action="remove"><i class="fa-solid fa-trash"></i> {{localize "BESTIARY.GM.Remove"}}</button>
+        </div>
+        {{#if others.length}}<div class="bk-d-field"><label for="bk-merge">{{localize "BESTIARY.GM.Merge"}}</label><select id="bk-merge">{{#each others}}<option value="{{key}}">{{name}}</option>{{/each}}</select><button type="button" class="bk-d-btn" data-action="merge">{{localize "BESTIARY.GM.MergeGo"}}</button></div>{{/if}}
+      </section>
+      {{/if}}
+      {{/with}}{{/if}}
+      {{#if tabs.tally}}{{#if isGM}}
+      <section class="bk-d-sec"><h4>{{localize "BESTIARY.Drawer.Tally"}}</h4>
+        <div class="bk-d-row"><span class="bk-d-label">{{localize "BESTIARY.Night.Write"}}<small>{{localize "BESTIARY.Night.WriteHint"}}</small></span><button type="button" class="bk-d-btn" data-action="nightPage">{{localize "BESTIARY.Night.Write"}}</button></div>
+        <div class="bk-d-row"><span class="bk-d-label">{{localize "BESTIARY.Keep.Write"}}<small>{{localize "BESTIARY.Keep.WriteHint"}}</small></span><button type="button" class="bk-d-btn" data-action="keepWrite"><i class="fa-solid fa-book-bookmark"></i> {{localize "BESTIARY.Keep.Write"}}</button></div>
+      </section>
+      {{/if}}{{/if}}
+    </div>
+  </aside>
+  {{/if}}
+</div>

@@ -1,0 +1,14 @@
+/* Bundled so the book looks the same on every server. Google Fonts, OFL. */
+@font-face { font-family: "Caveat"; font-style: normal; font-weight: 600; font-display: swap; src: url(../assets/fonts/Caveat-600.woff2) format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 600; font-display: swap; src: url(../assets/fonts/CormorantGaramond-600i.woff2) format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 600; font-display: swap; src: url(../assets/fonts/CormorantGaramond-600.woff2) format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-style: italic; font-weight: 400 600; font-display: swap; src: url(../assets/fonts/EBGaramond-400i.woff2) format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 400 600; font-display: swap; src: url(../assets/fonts/EBGaramond-400.woff2) format("woff2"); }
+/* The heading faces of the Hunters' Log and the Ledger of the Mists looks, so a look file shows them on any server. */
+@font-face { font-family: "Almendra"; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/fonts/Almendra-400.woff2) format("woff2"); }
+@font-face { font-family: "Amarante"; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/fonts/Amarante-400.woff2) format("woff2"); }
+/* The Ledger's old printed small capitals (0.22.0, in place of its blackletter) and the folio's capitals (0.10.0). One weight each, declared across the range so the book never fakes a bold. */
+@font-face { font-family: "IM Fell English SC"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/IMFellEnglishSC-400.woff2) format("woff2"); }
+@font-face { font-family: "Josefin Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/JosefinSans-400.woff2) format("woff2"); }
+/* The Hunters' Log's runes (the codex's Runestone flair): one rune a letter in the serpent band and the page bands. */
+@font-face { font-family: "Noto Sans Runic"; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/fonts/NotoSansRunic-400.woff2) format("woff2"); }

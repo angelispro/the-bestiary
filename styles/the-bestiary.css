@@ -1,0 +1,1427 @@
+/* Bestiary: the Expedition log. A leather cover, two paper pages with deckled edges, printed in EB Garamond
+   with Cormorant for the names; the only handwriting is the party's own notes. Every material is a bundled image. */
+.the-bestiary { --bk-ink: #1f1a12; --bk-dim: #5a4a34; --bk-muted: #6a5a40; --bk-faint: #6e624e; --bk-rule: rgba(90,60,20,.55); --bk-dash: #9a8a6a;
+  --bk-folk: #3f5a2a; --bk-hunters: #7a5a1a; --bk-few: #8a2a1a; --bk-folk-ink: #5e7a48; --bk-hunters-ink: #9a7a2c; --bk-few-ink: #8a3b2a;
+  --bk-print: "EB Garamond", Georgia, "Times New Roman", serif; --bk-display: "Cormorant Garamond", Georgia, serif; --bk-hand: "Caveat", "Bradley Hand", cursive;
+  --bk-hand-ink: #2c2340; --bk-accent: #8a3b2a; --bk-paper-scale: 1024px; --bk-cover-scale: 900px;
+  /* the pictures, each the GM's to swap on the Look page */
+  --bk-img-cover: url(../assets/tex/leather.jpg); --bk-img-paper: url(../assets/tex/paper.jpg); --bk-img-slain: url(../assets/tex/stamp-slain.png); --bk-img-true: url(../assets/tex/stamp-true.png); --bk-img-false: url(../assets/tex/stamp-false.png);
+  --bk-img-tape: url(../assets/tex/tape.png); --bk-img-label: url(../assets/tex/label.png); --bk-img-rule: url(../assets/tex/rule.png); }
+.the-bestiary .window-content { padding: 0; overflow: hidden; background: #231c17; position: relative; }
+.the-bestiary .window-content::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.45); pointer-events: none; }
+
+/* the cover and the book */
+.the-bestiary .bk { position: relative; z-index: 1; height: 100%; min-height: 0; padding: 14px; container-type: inline-size; box-sizing: border-box;
+  color: var(--bk-ink); font-family: var(--bk-print); font-size: 16px; line-height: 1.45; }
+.the-bestiary .bk-book { position: relative; height: 100%; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; box-sizing: border-box; padding: 12px 12px 14px;
+  background: #231c17 var(--bk-img-cover) center/var(--bk-cover-scale); filter: brightness(.9); border-radius: 6px;
+  box-shadow: inset 0 0 28px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,220,170,.10), 0 10px 22px rgba(0,0,0,.7); }
+.the-bestiary .bk-book::after { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(255,220,170,.12); border-radius: 4px; pointer-events: none; }
+.the-bestiary .bk-page { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #efe3c6 var(--bk-img-paper) 0 0/var(--bk-paper-scale); }
+.the-bestiary .bk-left { -webkit-mask: url(../assets/tex/deckle-l.png) 0 0/100% 100%; mask: url(../assets/tex/deckle-l.png) 0 0/100% 100%; }
+.the-bestiary .bk-right { -webkit-mask: url(../assets/tex/deckle.png) 0 0/100% 100%; mask: url(../assets/tex/deckle.png) 0 0/100% 100%; }
+.the-bestiary .bk-page::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; background: url(../assets/tex/foxing2.png) 0 0/1024px; opacity: .16; mix-blend-mode: multiply; }
+.the-bestiary .bk-right::before { background-position: 400px 300px; }
+/* the age sits on the paper, never on the ink: a multiply overlay */
+.the-bestiary .bk-page::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; mix-blend-mode: multiply; background:
+  linear-gradient(90deg, rgba(120,85,30,.28), rgba(240,228,200,.08) 6%, rgba(240,228,200,.06) 94%, rgba(120,85,30,.22)),
+  linear-gradient(180deg, rgba(120,85,30,.16), rgba(240,228,200,.04) 6%, rgba(240,228,200,.04) 94%, rgba(120,85,30,.22)); }
+.the-bestiary .bk-scroll { height: 100%; overflow: hidden auto; position: relative; z-index: 1; scrollbar-width: thin; scrollbar-color: rgba(90,60,20,.45) transparent; }
+.the-bestiary .bk-gutter { position: absolute; left: 50%; top: 12px; bottom: 14px; width: 40px; margin-left: -20px; pointer-events: none; z-index: 3;
+  background: linear-gradient(90deg, transparent, rgba(30,18,4,.14) 45%, rgba(30,18,4,.22) 50%, rgba(30,18,4,.14) 55%, transparent); }
+.the-bestiary .bk-pg { padding: 22px 26px 26px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; min-height: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+.the-bestiary .bk-pg > *, .the-bestiary .bk-sec > *, .the-bestiary .bk-head > * { min-width: 0; }
+.the-bestiary .bk-main { padding: 20px 34px 26px 26px; gap: 9px; }
+.the-bestiary .bk-tear { position: absolute; right: -2px; top: -2px; width: 84px; height: 60px; z-index: 4; pointer-events: none; background: #1f1a16; clip-path: polygon(100% 0, 100% 100%, 84% 72%, 66% 64%, 52% 40%, 38% 30%, 20% 14%, 0 0); }
+.the-bestiary .bk-tear::before { content: ""; position: absolute; inset: 0; background: #f1e6c8; clip-path: polygon(100% 0, 100% 100%, 84% 72%, 66% 64%, 52% 40%, 38% 30%, 20% 14%, 0 0); transform: translate(-3px,3px); opacity: .9; filter: brightness(1.1); }
+.the-bestiary .bk-rule { height: 10px; background: var(--bk-img-rule) left center/100% 100% no-repeat; margin-top: -4px; }
+@container (max-width: 640px) {
+  .the-bestiary .bk-book { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .the-bestiary .bk-gutter { display: none; }
+}
+
+/* type */
+.the-bestiary .bk h2, .the-bestiary .bk h3 { border: 0; margin: 0; color: var(--bk-ink); }
+.the-bestiary .bk-idx h3, .the-bestiary .bk-pagetitle, .the-bestiary .bk-head h2 { color: var(--bk-title, var(--bk-ink)); }
+.the-bestiary .bk-idx h3 { font-family: var(--bk-display); font-weight: 600; font-size: 1.6rem; letter-spacing: .01em; line-height: 1.1; }
+.the-bestiary .bk-pagetitle, .the-bestiary .bk-head h2 { font-family: var(--bk-display); font-weight: 600; font-size: 2.3rem; line-height: 1; }
+.the-bestiary .bk-head h2 { font-size: 2.5rem; }
+.the-bestiary .bk-sc, .the-bestiary .bk-group, .the-bestiary .bk-totals .k, .the-bestiary .bk-table th, .the-bestiary .bk-meta b, .the-bestiary .bk-lore small, .the-bestiary .bk-pagelink {
+  font-family: var(--bk-print); font-variant: small-caps; font-weight: 500; letter-spacing: .04em; color: var(--bk-muted); text-transform: none; }
+.the-bestiary .bk-muted { color: var(--bk-faint); font-style: italic; }
+.the-bestiary .bk-empty { color: var(--bk-faint); font-style: italic; margin: 0; }
+.the-bestiary .bk-flag { font-variant: small-caps; font-size: .95rem; letter-spacing: .04em; color: var(--bk-few); border: 1px dashed var(--bk-few); padding: 0 6px; vertical-align: middle; line-height: 1.3; }
+
+/* the index page */
+.the-bestiary .bk-search { margin: 0; width: 70%; border: 0; border-bottom: 1px dashed var(--bk-dash); border-radius: 0; background: none; color: var(--bk-ink); font-family: var(--bk-print); font-style: italic; font-size: .95rem; padding: 2px 0 3px; height: auto; }
+.the-bestiary .bk-search::placeholder { color: var(--bk-muted); opacity: 1; }
+.the-bestiary .bk-search:focus { outline: none; box-shadow: none; border-bottom-color: var(--bk-ink); }
+.the-bestiary .bk-group { margin-top: 6px; font-size: 1.02rem; color: #7a5a30; }
+.the-bestiary .bk-list { list-style: none; margin: -8px 0 0; padding: 0; }
+.the-bestiary .bk-row { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; padding: 6px 2px; border-bottom: 1px dotted var(--bk-rule); cursor: pointer; }
+.the-bestiary .bk-row:hover { background: rgba(0,0,0,.04); }
+.the-bestiary .bk-row.on { background: color-mix(in srgb, var(--bk-accent) 10%, transparent); box-shadow: inset 3px 0 0 var(--bk-accent); padding-left: 8px; }
+.the-bestiary .bk-row.hidden-kind { opacity: .55; }
+.the-bestiary .bk [hidden] { display: none !important; }
+.the-bestiary .bk-row:focus-visible { outline: 1px solid var(--bk-ink); outline-offset: -1px; }
+.the-bestiary .bk-new { font-variant: small-caps; font-size: .85rem; letter-spacing: .04em; color: var(--bk-accent); border-bottom: 1px solid var(--bk-accent); line-height: 1; margin-left: 2px; }
+.the-bestiary .bk-fresh-line { margin: -6px 0 0; font-size: .9rem; font-style: italic; color: var(--bk-accent); }
+/* E6: the index's chips, in the book's own ink. */
+.the-bestiary .bk-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 0; }
+.the-bestiary .bk-chip { flex: none; width: auto; height: auto; min-height: 26px; line-height: 1.2; padding: 2px 9px; border: 1px solid var(--bk-dash); border-radius: 999px; background: none; color: var(--bk-ink); font-family: var(--bk-print); font-size: .85rem; font-variant: small-caps; letter-spacing: .03em; cursor: pointer; }
+.the-bestiary .bk-chip b { font-weight: 600; font-variant: normal; color: var(--bk-dim); }
+.the-bestiary .bk-chip.on { background: var(--bk-accent); border-color: var(--bk-accent); color: #f6efdd; }
+.the-bestiary .bk-chip.on b { color: #f6efdd; }
+.the-bestiary .bk-chip:focus-visible { outline: 2px solid var(--bk-accent); outline-offset: 2px; }
+.the-bestiary .bk-name { font-size: 1.05rem; line-height: 1.15; }
+.the-bestiary .bk-name small { display: block; font-style: italic; font-size: .92rem; color: var(--bk-dim); line-height: 1.15; }
+.the-bestiary .bk-port { width: 36px; height: 36px; border: 2px solid #f1e9d3; box-shadow: 0 1px 2px rgba(0,0,0,.4); filter: sepia(.5); display: grid; place-items: center; overflow: hidden; background: #e9ddbd; box-sizing: content-box; }
+.the-bestiary .bk-port img, .the-bestiary .bk-shot img { width: 100%; height: 100%; object-fit: cover; border: 0; display: block; }
+.the-bestiary .bk-port.unk, .the-bestiary .bk-shot.unk { background: none; border: 1px dashed #8a7050; filter: none; color: #8a7050; box-shadow: none; font-size: 1rem; }
+.the-bestiary .bk-dots { display: inline-flex; gap: 4px; }
+.the-bestiary .bk-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #4a3a20; display: block; opacity: .85; box-sizing: border-box; }
+.the-bestiary .bk-dots i.folk.on { background: var(--bk-folk-ink); border-color: #4a6038; } .the-bestiary .bk-dots i.hunters.on { background: var(--bk-hunters-ink); border-color: #7a5a1a; } .the-bestiary .bk-dots i.few.on { background: var(--bk-few-ink); border-color: #6a2a1a; }
+/* a pencil sketch where there is no picture */
+.the-bestiary .sketch { background: #e9ddbd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 118'%3E%3Cpath d='M20 95 C35 60 50 48 70 44 L82 30 L92 46 C110 50 122 62 130 95 Z' fill='none' stroke='%233a2a16' stroke-width='1.8'/%3E%3Cpath d='M70 44 Q66 70 60 95 M92 46 Q96 70 102 95 M40 80 Q60 70 80 78' fill='none' stroke='%233a2a16' stroke-width='1'/%3E%3Ccircle cx='84' cy='40' r='1.8' fill='%233a2a16'/%3E%3C/svg%3E") center/80% no-repeat; }
+
+/* the running head: which page is open */
+.the-bestiary .bk-pages { display: flex; gap: 14px; justify-content: flex-end; margin: -6px 0 2px; }
+.the-bestiary .bk-pagelink { width: auto; flex: 0 0 auto; padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; font-size: 1rem; line-height: 1.4; cursor: pointer; text-decoration: none; }
+.the-bestiary .bk-pagelink:hover { color: var(--bk-ink); }
+.the-bestiary .bk-pagelink.on { color: var(--bk-ink); text-decoration: underline; text-decoration-color: var(--bk-accent); text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+
+/* the entry page */
+.the-bestiary .bk-head { display: grid; grid-template-columns: 1fr 132px; gap: 16px; align-items: start; }
+.the-bestiary .bk-alias-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; margin-top: 4px; }
+.the-bestiary .bk-alias { width: 100%; max-width: 240px; border: 0; border-bottom: 1px dashed var(--bk-dash); border-radius: 0; background: none; color: var(--bk-dim); font-family: var(--bk-print); font-style: italic; font-size: 1.1rem; padding: 2px 0; height: auto; line-height: 1.2; }
+.the-bestiary .bk-alias::placeholder { color: var(--bk-muted); opacity: 1; }
+.the-bestiary .bk-alias:focus { outline: none; border-bottom-color: var(--bk-ink); box-shadow: none; }
+.the-bestiary .bk-alias-text { font-style: italic; font-size: 1.1rem; color: var(--bk-dim); margin-top: 4px; line-height: 1.2; }
+.the-bestiary .bk-meta { display: grid; gap: 1px; margin-top: 4px; font-size: .95rem; line-height: 1.3; color: var(--bk-dim); }
+.the-bestiary .bk-meta b { font-size: .95rem; }
+.the-bestiary .bk-shot { position: relative; width: 118px; height: 104px; margin: 10px 6px 0 0; border: 5px solid #f3ecd8; box-shadow: 0 2px 5px rgba(0,0,0,.45); transform: rotate(-3deg); filter: sepia(.55) contrast(.95); display: grid; place-items: center; overflow: visible; justify-self: end; }
+.the-bestiary .bk-shot.unk { transform: none; margin-top: 8px; font-size: 1.6rem; }
+.the-bestiary .bk-shot::before, .the-bestiary .bk-shot::after { content: ""; position: absolute; width: 70px; height: 24px; background: var(--bk-img-tape) center/100% 100% no-repeat; filter: none; }
+.the-bestiary .bk-shot::before { left: -24px; top: -8px; rotate: -40deg; } .the-bestiary .bk-shot::after { right: -24px; bottom: -8px; rotate: -40deg; }
+.the-bestiary .bk-shot.unk::before, .the-bestiary .bk-shot.unk::after { display: none; }
+.the-bestiary .bk-sec { display: grid; grid-template-columns: 110px 1fr; gap: 14px; align-items: start; }
+.the-bestiary .bk-lab { display: grid; gap: 3px; justify-items: start; }
+.the-bestiary .bk-lab small { font-size: .85rem; color: var(--bk-muted); font-style: italic; line-height: 1.2; }
+.the-bestiary .bk-band { display: inline-block; padding: 3px 12px 2px; font-family: var(--bk-print); font-variant: small-caps; font-weight: 500; font-size: 1.05rem; letter-spacing: .06em; line-height: 1.3; background: var(--bk-img-label) center/100% 100% no-repeat; color: #3a2a16; filter: drop-shadow(1px 1px 1px rgba(0,0,0,.35)) sepia(.3); transform: rotate(-2deg); text-transform: none; border-radius: 0; }
+.the-bestiary .bk-band.folk { color: var(--bk-folk); } .the-bestiary .bk-band.hunters { color: var(--bk-hunters); } .the-bestiary .bk-band.few { color: var(--bk-few); }
+/* a locked band: its lines are there, inked out, until the party earns them */
+.the-bestiary .bk-inked { display: grid; gap: 6px; padding: 3px 0 4px; }
+.the-bestiary .bk-inked i { display: block; height: 10px; width: 92%; background: var(--bk-ink); opacity: .78; clip-path: polygon(0 18%, 7% 4%, 22% 12%, 41% 2%, 63% 10%, 82% 3%, 100% 14%, 99% 84%, 88% 97%, 66% 88%, 44% 98%, 21% 90%, 6% 97%, 1% 80%); }
+.the-bestiary .bk-inked i + i { width: 74%; }
+.the-bestiary .bk-band.lock { background: none; filter: none; transform: none; color: #8a7050; border: 1px dashed var(--bk-dash); padding: 2px 10px; }
+.the-bestiary .bk-body ul { margin: 0; padding-left: 1.1em; }
+.the-bestiary .bk-body li, .the-bestiary .bk-body p { margin: 0; line-height: 1.4; }
+.the-bestiary .bk-lore { margin-top: 6px; padding-left: 10px; border-left: 1px solid var(--bk-rule); }
+.the-bestiary .bk-lore small { display: block; font-size: .95rem; }
+.the-bestiary .bk-lore p { margin: 2px 0 0; font-style: italic; }
+.the-bestiary .bk-deeds { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 4px 18px; align-items: center; margin-top: 8px; }
+.the-bestiary .bk-deeds p { margin: 0; font-size: .95rem; font-style: italic; color: var(--bk-dim); line-height: 1.25; }
+.the-bestiary .bk-marks { display: flex; flex-wrap: wrap; gap: 3px 7px; align-items: center; color: var(--bk-ink); }
+.the-bestiary .bk-marks svg { height: 20px; width: auto; display: block; overflow: visible; }
+.the-bestiary .bk-marks path { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+.the-bestiary .bk-marks .n { font-family: var(--bk-display); font-weight: 600; font-size: 1.3rem; line-height: 1; }
+.the-bestiary .bk-totals div { display: grid; }
+.the-bestiary .bk-totals .k { font-size: .95rem; }
+.the-bestiary .bk-totals .v { font-size: 1.6rem; font-family: var(--bk-display); font-weight: 600; line-height: 1.1; }
+.the-bestiary .bk-slain { width: 118px; height: 54px; background: var(--bk-img-slain) center/contain no-repeat; transform: rotate(-7deg); opacity: .82; }
+
+/* our notes: the one thing in the hunter's hand */
+.the-bestiary .bk-notes-sec { display: grid; gap: 8px; padding-top: 4px; }
+.the-bestiary .bk-sc { font-size: 1rem; }
+.the-bestiary .bk-q { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+.the-bestiary .bk-q:has(.bk-judge) { grid-template-columns: 1fr auto auto; }
+.the-bestiary .bk-q-edit { grid-template-columns: 1fr; }
+.the-bestiary .bk-amend { display: grid; gap: 6px; }
+.the-bestiary .bk-amend textarea { font-family: var(--bk-hand); font-weight: 600; font-size: 1.35rem; color: var(--bk-hand-ink); background: none; border: 0; border-bottom: 1px dashed var(--bk-dash); border-radius: 0; resize: vertical; line-height: 1.15; }
+.the-bestiary .bk-amend textarea:focus { outline: none; box-shadow: none; border-bottom-color: var(--bk-ink); }
+.the-bestiary .bk-amend .bk-acts { display: flex; gap: 8px; }
+.the-bestiary .bk-hand { font-family: var(--bk-hand); font-weight: 600; font-size: 1.45rem; color: var(--bk-hand-ink); line-height: 1.1; }
+.the-bestiary .bk-hand small { display: block; margin-top: 2px; font-family: var(--bk-print); font-weight: 400; font-size: .85rem; color: var(--bk-muted); font-style: italic; }
+.the-bestiary .bk-stamp { font-size: .85rem; font-style: italic; color: var(--bk-muted); white-space: nowrap; }
+.the-bestiary .bk-stamp.true, .the-bestiary .bk-stamp.false { width: 78px; height: 31px; color: transparent; overflow: hidden; background: var(--bk-img-true) center/contain no-repeat; transform: rotate(6deg); opacity: .8; font-size: 0; }
+.the-bestiary .bk-stamp.false { background-image: var(--bk-img-false); transform: rotate(-5deg); }
+.the-bestiary .bk-judge { display: inline-flex; gap: 2px; }
+.the-bestiary .bk-icon { width: 24px; height: 22px; padding: 0; line-height: 1; background: none; border: 1px solid transparent; color: var(--bk-muted); box-shadow: none; border-radius: 2px; }
+.the-bestiary .bk-icon:hover { color: var(--bk-ink); border-color: var(--bk-dash); }
+.the-bestiary .bk-add { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+.the-bestiary .bk-add textarea { background: none; border: 0; border-bottom: 1px dashed var(--bk-dash); border-radius: 0; color: var(--bk-hand-ink); font-family: var(--bk-hand); font-weight: 600; font-size: 1.3rem; line-height: 1.2; padding: 4px 2px; resize: vertical; min-height: 0; }
+.the-bestiary .bk-add textarea::placeholder { font-family: var(--bk-print); font-weight: 400; font-style: italic; font-size: .95rem; color: var(--bk-faint); opacity: 1; }
+.the-bestiary .bk-add textarea:focus { outline: none; box-shadow: none; border-bottom-color: var(--bk-ink); }
+/* printed buttons: a dashed box, like a form left to fill in */
+.the-bestiary .bk-small { width: auto; line-height: 1.5; padding: 3px 10px; font-family: var(--bk-print); font-style: italic; font-size: .95rem; background: none; border: 1px dashed var(--bk-dash); color: var(--bk-faint); box-shadow: none; border-radius: 0; white-space: nowrap; cursor: pointer; }
+.the-bestiary .bk-small:hover { color: var(--bk-ink); border-color: var(--bk-ink); border-style: solid; }
+.the-bestiary .bk-small.danger:hover { color: var(--bk-few); border-color: var(--bk-few); }
+.the-bestiary .bk-gm { border-top: 1px dashed var(--bk-dash); padding-top: 10px; display: grid; gap: 8px; }
+.the-bestiary .bk-gm-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: .95rem; color: var(--bk-dim); }
+.the-bestiary .bk-gm-row select { width: auto; max-width: 240px; height: auto; padding: 2px 6px; background: none; border: 0; border-bottom: 1px dashed var(--bk-dash); border-radius: 0; color: var(--bk-ink); font-family: var(--bk-print); font-size: .95rem; }
+.the-bestiary .bk-pick { margin-top: 6px; }
+
+/* the notes and tally pages */
+.the-bestiary .bk-q-all { grid-template-columns: 130px 1fr auto; padding: 6px 0; border-bottom: 1px dotted var(--bk-rule); }
+.the-bestiary .bk-link { width: auto; background: none; border: 0; box-shadow: none; padding: 0; text-align: left; color: var(--bk-ink); font-family: var(--bk-print); font-size: 1.05rem; text-decoration: underline; text-decoration-color: var(--bk-dash); text-underline-offset: 3px; line-height: 1.3; cursor: pointer; }
+.the-bestiary .bk-link:hover { text-decoration-color: var(--bk-ink); }
+.the-bestiary .bk-totals { display: flex; gap: 32px; margin: 0; }
+.the-bestiary .bk-table { border-collapse: collapse; width: 100%; margin: 0; font-size: 1rem; background: none; border: 0; }
+.the-bestiary .bk-table thead { border: 0; }
+.the-bestiary .bk-table th { text-align: left; font-size: .95rem; padding: 6px 6px 6px 0; border-bottom: 1px solid var(--bk-rule); background: none; }
+.the-bestiary .bk-table td { padding: 6px 6px 6px 0; border-bottom: 1px dotted var(--bk-rule); }
+.the-bestiary .bk-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.the-bestiary .bk-table thead, .the-bestiary .bk-table thead tr, .the-bestiary .bk-table tbody tr, .the-bestiary .bk-table tr:nth-child(even) td { background: none; color: inherit; }
+#token-hud .bk-hud { cursor: pointer; }
+
+/* rumour pages, pictures, the drop zone and chat cards (0.3.0) */
+.the-bestiary .bk-dropzone { margin: 0; font-style: italic; color: var(--bk-faint); font-size: .9rem; border: 1px dashed transparent; padding: 2px 6px; }
+.the-bestiary .bk-left.bk-drop .bk-dropzone { border-color: var(--bk-dash); color: var(--bk-ink); }
+.the-bestiary .bk-shot-col { display: grid; gap: 8px; justify-items: center; }
+.the-bestiary .bk-shot-tools { display: grid; justify-items: center; gap: 3px; }
+.the-bestiary .bk-tiny { width: auto; padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; font-family: var(--bk-print); font-style: italic; font-size: .85rem; color: var(--bk-faint); text-decoration: underline; text-decoration-color: var(--bk-dash); text-underline-offset: 3px; line-height: 1.3; cursor: pointer; }
+.the-bestiary .bk-tiny:hover { color: var(--bk-ink); text-decoration-color: var(--bk-ink); }
+.the-bestiary .bk-rumour { margin: -6px 0 0; }
+.chat-message .bk-card { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-family: "EB Garamond", Georgia, serif; font-size: 1rem; line-height: 1.35; }
+.chat-message .bk-card i { color: #8a3b2a; }
+.chat-message .bk-card span { flex: 1 1 200px; min-width: 0; }
+.chat-message .bk-card-open { font-style: italic; font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; opacity: .8; }
+
+/* the Import page (0.4.0): the formula for an AI, the paste and its check, the standard */
+.the-bestiary .bk-tale { margin: -4px 0 0; font-style: italic; color: var(--bk-dim); }
+.the-bestiary .bk-ticks { display: grid; gap: 4px; }
+.the-bestiary .bk-ticks label, .the-bestiary .bk-tick { display: flex; gap: 8px; align-items: center; font-size: .95rem; color: var(--bk-dim); cursor: pointer; }
+/* tick boxes drawn by the book: the input is there for the keyboard, the box is ours */
+.the-bestiary .bk input[type="checkbox"] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.the-bestiary .bk input[type="checkbox"]::before, .the-bestiary .bk input[type="checkbox"]::after { display: none; content: none; }
+.the-bestiary .bk-box { flex: 0 0 auto; width: 14px; height: 14px; border: 1px dashed var(--bk-dash); display: inline-grid; place-items: center; font-size: 12px; line-height: 1; color: var(--bk-accent); box-sizing: border-box; }
+.the-bestiary .bk input[type="checkbox"]:checked + .bk-box { border-style: solid; border-color: var(--bk-accent); }
+.the-bestiary .bk input[type="checkbox"]:checked + .bk-box::after { content: "✓"; font-weight: 700; }
+.the-bestiary .bk input[type="checkbox"]:focus-visible + .bk-box { outline: 1px solid var(--bk-ink); outline-offset: 1px; }
+.the-bestiary .bk input[type="checkbox"]:disabled + .bk-box { opacity: .4; }
+.the-bestiary .bk-ticks label, .the-bestiary .bk-tick { position: relative; }
+.the-bestiary .bk-more { display: grid; gap: 2px; }
+.the-bestiary .bk-more label { font-size: .95rem; color: var(--bk-dim); }
+.the-bestiary .bk-line { width: 100%; border: 0; border-bottom: 1px dashed var(--bk-dash); border-radius: 0; background: none; color: var(--bk-ink); font-family: var(--bk-print); font-size: 1rem; padding: 2px 0; height: auto; }
+.the-bestiary .bk-line::placeholder { font-style: italic; color: var(--bk-faint); opacity: 1; }
+.the-bestiary .bk-line:focus { outline: none; box-shadow: none; border-bottom-color: var(--bk-ink); }
+.the-bestiary .bk-acts { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.the-bestiary .bk-paste { width: 100%; background: rgba(255,255,255,.18); border: 1px dashed var(--bk-dash); border-radius: 0; color: var(--bk-ink); font-family: ui-monospace, Menlo, monospace; font-size: .8rem; line-height: 1.35; padding: 6px 8px; resize: vertical; min-height: 0; }
+.the-bestiary .bk-paste:focus { outline: none; box-shadow: none; border-color: var(--bk-ink); }
+.the-bestiary .bk-plan { display: grid; gap: 8px; }
+.the-bestiary .bk-plan p { margin: 0; }
+.the-bestiary .bk-plan-rows { margin: 0; padding-left: 1.1em; font-size: .95rem; }
+.the-bestiary .bk-plan-rows li { line-height: 1.35; }
+.the-bestiary .bk-note { margin: 0; font-style: italic; color: var(--bk-folk); }
+.bk-standard .window-content { font-family: "EB Garamond", Georgia, serif; font-size: 1rem; line-height: 1.45; }
+.bk-standard .bk-standard-body { max-height: 70vh; overflow: auto; padding-right: 6px; }
+.bk-standard .bk-standard-body h2, .bk-standard .bk-standard-body h3 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; border: 0; margin: 10px 0 4px; }
+.bk-standard .bk-standard-body pre { font-size: .8rem; line-height: 1.35; padding: 8px; overflow: auto; }
+.bk-standard .bk-standard-body table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.bk-standard .bk-standard-body th, .bk-standard .bk-standard-body td { text-align: left; vertical-align: top; padding: 4px 6px; border-bottom: 1px solid rgba(0,0,0,.15); }
+
+/* props the GM switched off on the Look page */
+.the-bestiary.bk-no-tear .bk-tear { display: none; }
+.the-bestiary.bk-no-tape .bk-shot::before, .the-bestiary.bk-no-tape .bk-shot::after { display: none; }
+.the-bestiary.bk-no-deckle .bk-left, .the-bestiary.bk-no-deckle .bk-right { -webkit-mask: none; mask: none; }
+.the-bestiary.bk-no-age .bk-page::before, .the-bestiary.bk-no-age .bk-page::after { display: none; }
+.the-bestiary.bk-no-sepia .bk-port, .the-bestiary.bk-no-sepia .bk-shot { filter: none; }
+.the-bestiary.bk-no-sepia .bk-band:not(.lock) { filter: drop-shadow(1px 1px 1px rgba(0,0,0,.35)); }
+.the-bestiary.bk-no-tilt .bk-band, .the-bestiary.bk-no-tilt .bk-shot { transform: none; }
+.the-bestiary.bk-mono .bk-port, .the-bestiary.bk-mono .bk-shot { filter: grayscale(1) contrast(1.05); }
+
+/* night pages (0.10.0): light ink on a dark paper picture; the look file's inks carry the rest */
+.the-bestiary.bk-night .bk-page { background-color: #2a2622; }
+.the-bestiary.bk-night .bk-page::before, .the-bestiary.bk-night .bk-page::after { display: none; }
+.the-bestiary.bk-night .bk-group { color: var(--bk-muted); }
+.the-bestiary.bk-night .bk-row:hover { background: rgba(255,255,255,.04); }
+.the-bestiary.bk-night .bk-port { border-color: var(--bk-muted); background-color: #3a342e; }
+.the-bestiary.bk-night .bk-shot { border-color: var(--bk-muted); box-shadow: 0 2px 8px rgba(0,0,0,.7); }
+.the-bestiary.bk-night .bk-dots i { border-color: var(--bk-muted); }
+.the-bestiary.bk-night .bk-band { color: var(--bk-ink); filter: drop-shadow(1px 1px 1px rgba(0,0,0,.6)); }
+.the-bestiary.bk-night .bk-band.folk { color: var(--bk-folk); } .the-bestiary.bk-night .bk-band.hunters { color: var(--bk-hunters); } .the-bestiary.bk-night .bk-band.few { color: var(--bk-few); }
+.the-bestiary.bk-night .bk-band.lock { color: var(--bk-muted); filter: none; }
+.the-bestiary.bk-night .sketch { background-color: #e9ddbd; filter: invert(.84) sepia(.5); }
+.the-bestiary.bk-night .bk-tear::before { background: #1a1714; }
+.the-bestiary.bk-night .bk-gutter { background: linear-gradient(90deg, transparent, rgba(0,0,0,.35) 45%, rgba(0,0,0,.5) 50%, rgba(0,0,0,.35) 55%, transparent); }
+.the-bestiary.bk-night .bk-slain, .the-bestiary.bk-night .bk-stamp.true, .the-bestiary.bk-night .bk-stamp.false { opacity: .95; }
+
+/* styles (0.10.0): each lays the props out its own way; nothing is drawn over the text */
+/* carved: round portraits in an iron ring, tags with light letters on a dark label picture (wood), the rule picture along the top and bottom margins */
+.the-bestiary.bk-style-carved .bk-page::before { display: block; background: var(--bk-img-rule) 0 9px/380px 11px repeat-x, var(--bk-img-rule) 0 calc(100% - 9px)/380px 11px repeat-x; opacity: .75; mix-blend-mode: multiply; }
+.the-bestiary.bk-style-carved .bk-scroll { height: calc(100% - 50px); margin-top: 25px; }
+.the-bestiary.bk-style-carved .bk-band:not(.lock) { color: #f4e8cf; text-shadow: 0 1px 0 rgba(0,0,0,.55); filter: drop-shadow(1px 2px 1px rgba(0,0,0,.4)); transform: none; padding: 4px 14px 3px; }
+.the-bestiary.bk-style-carved .bk-port { border-radius: 50%; border: 3px solid #3a3530; box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.the-bestiary.bk-style-carved .bk-shot { width: 112px; height: 112px; border-radius: 50%; border: 7px solid #3a3530; box-shadow: 0 0 0 2px #8a7a62, 0 3px 6px rgba(0,0,0,.5); transform: none; overflow: hidden; }
+.the-bestiary.bk-style-carved .bk-shot::before, .the-bestiary.bk-style-carved .bk-shot::after { display: none; }
+.the-bestiary.bk-style-carved .bk-row.on { box-shadow: inset 4px 0 0 var(--bk-title, var(--bk-accent)); background: color-mix(in srgb, var(--bk-title, var(--bk-accent)) 8%, transparent); }
+.the-bestiary.bk-style-carved .bk-dots i { border-radius: 1px; transform: rotate(45deg) scale(.9); }
+/* ledger: a red first letter, a double margin line, an oval cameo, tags in the heading face, the SLAIN seal larger */
+.the-bestiary.bk-style-ledger .bk-head h2::first-letter { color: var(--bk-accent); font-size: 1.25em; }
+.the-bestiary.bk-style-ledger .bk-pg { position: relative; padding-left: 32px; }
+.the-bestiary.bk-style-ledger .bk-pg::before { content: ""; position: absolute; top: 15px; bottom: 15px; left: 17px; width: 4px; border-left: 1px solid color-mix(in srgb, var(--bk-accent) 60%, transparent); border-right: 1px solid color-mix(in srgb, var(--bk-accent) 60%, transparent); pointer-events: none; }
+.the-bestiary.bk-style-ledger .bk-shot { width: 104px; height: 128px; border-radius: 50%; border: 4px solid var(--bk-ink); box-shadow: 0 0 0 3px #d8d4cc, 0 0 0 4px var(--bk-ink), 0 3px 6px rgba(0,0,0,.4); transform: none; overflow: hidden; margin-top: 4px; }
+.the-bestiary.bk-style-ledger .bk-shot::before, .the-bestiary.bk-style-ledger .bk-shot::after { display: none; }
+.the-bestiary.bk-style-ledger .bk-port { border-radius: 50%; border: 2px solid var(--bk-ink); height: 40px; }
+.the-bestiary.bk-style-ledger .bk-band { color: var(--bk-ink); filter: none; transform: none; font-family: var(--bk-print); font-variant: small-caps; font-weight: 600; font-size: 1.12rem; letter-spacing: .07em; }
+.the-bestiary.bk-style-ledger .bk-band.lock { font-family: var(--bk-print); font-variant: small-caps; font-weight: 500; color: var(--bk-muted); }
+.the-bestiary.bk-style-ledger .bk-row { border-bottom: 1px solid color-mix(in srgb, var(--bk-ink) 25%, transparent); }
+.the-bestiary.bk-style-ledger .bk-row.on { box-shadow: inset 3px 0 0 var(--bk-accent); background: color-mix(in srgb, var(--bk-accent) 6%, transparent); }
+.the-bestiary.bk-style-ledger .bk-slain { width: 62px; height: 62px; transform: rotate(-8deg); opacity: 1; }
+.the-bestiary.bk-style-ledger .bk-dots i { border-radius: 0; }
+/* folio: no textures on the page, spaced capitals in the heading face, flat tags in each band's ink, square portraits, an accent band along the top */
+.the-bestiary.bk-style-folio .bk-head h2, .the-bestiary.bk-style-folio .bk-idx h3, .the-bestiary.bk-style-folio .bk-pagetitle { font-weight: 400; text-transform: uppercase; letter-spacing: .1em; }
+.the-bestiary.bk-style-folio .bk-head h2 { font-size: 1.8rem; line-height: 1.1; } .the-bestiary.bk-style-folio .bk-idx h3 { font-size: 1.3rem; }
+.the-bestiary.bk-style-folio .bk-sc, .the-bestiary.bk-style-folio .bk-group, .the-bestiary.bk-style-folio .bk-meta b, .the-bestiary.bk-style-folio .bk-lore small, .the-bestiary.bk-style-folio .bk-pagelink { font-family: var(--bk-display); font-variant: normal; text-transform: uppercase; font-size: .78rem; letter-spacing: .12em; }
+.the-bestiary.bk-style-folio .bk-group { color: var(--bk-accent); }
+.the-bestiary.bk-style-folio .bk-page { box-shadow: inset 0 5px 0 var(--bk-accent); }
+.the-bestiary.bk-style-folio .bk-page::before, .the-bestiary.bk-style-folio .bk-page::after { display: none; }
+.the-bestiary.bk-style-folio .bk-gutter { background: linear-gradient(90deg, transparent, rgba(30,40,60,.06) 48%, rgba(30,40,60,.12) 50%, rgba(30,40,60,.06) 52%, transparent); }
+.the-bestiary.bk-style-folio .bk-band { background: var(--bk-folk); color: #fff; border-radius: 999px; filter: none; transform: none; font-family: var(--bk-display); font-variant: normal; text-transform: uppercase; font-size: .78rem; letter-spacing: .14em; padding: 5px 12px 3px; }
+.the-bestiary.bk-style-folio .bk-band.hunters { background: var(--bk-hunters); color: #fff; } .the-bestiary.bk-style-folio .bk-band.few { background: var(--bk-few); color: #fff; } .the-bestiary.bk-style-folio .bk-band.folk { color: #fff; }
+.the-bestiary.bk-style-folio .bk-band.lock { background: none; color: var(--bk-muted); border: 1px solid var(--bk-dash); }
+.the-bestiary.bk-style-folio .bk-port { border: 1px solid #d0d4da; box-shadow: none; border-radius: 4px; background-color: #f1f2f4; }
+.the-bestiary.bk-style-folio .bk-shot { transform: none; border: 1px solid #d0d4da; box-shadow: none; border-radius: 4px; background-color: #f1f2f4; padding: 4px; }
+.the-bestiary.bk-style-folio .bk-shot::before, .the-bestiary.bk-style-folio .bk-shot::after { display: none; }
+.the-bestiary.bk-style-folio .bk-row { border-bottom: 1px solid #e2e4e8; }
+.the-bestiary.bk-style-folio .bk-row.on { background: color-mix(in srgb, var(--bk-accent) 8%, transparent); box-shadow: inset 3px 0 0 var(--bk-accent); }
+.the-bestiary.bk-style-folio .bk-dots i { border-radius: 2px; }
+
+/* the tally (0.11.0): the ranks on the left page, the log on the right */
+.the-bestiary .bk-rank tbody tr { cursor: pointer; }
+.the-bestiary .bk-rank tbody tr:hover td { background: rgba(0,0,0,.04); }
+.the-bestiary .bk-rank tbody tr.on td { background: color-mix(in srgb, var(--bk-accent) 12%, transparent); box-shadow: inset 0 -1px 0 var(--bk-accent); }
+.the-bestiary .bk-rank tbody tr:focus-visible { outline: 1px solid var(--bk-ink); outline-offset: -1px; }
+.the-bestiary .bk-tally-when { font-variant: small-caps; letter-spacing: .04em; color: var(--bk-muted); margin-top: 2px; }
+.the-bestiary .bk-log { list-style: none; margin: -8px 0 0; padding: 0; }
+.the-bestiary .bk-log li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px dotted var(--bk-rule); line-height: 1.25; }
+.the-bestiary .bk-log .bk-judge { opacity: .35; } .the-bestiary .bk-log li:hover .bk-judge, .the-bestiary .bk-log .bk-judge:focus-within { opacity: 1; }
+.the-bestiary .bk-log b { font-weight: 500; }
+.the-bestiary .bk-log small { display: block; font-size: .92rem; font-style: italic; color: var(--bk-dim); }
+.the-bestiary .bk-log li.fell b, .the-bestiary .bk-log li.fell small { color: var(--bk-few); }
+
+/* motion (0.11.0): each runs once, on its event, and only for a player who has not switched it off */
+@keyframes bkStamp { 0% { transform: scale(2.3) rotate(var(--r)); opacity: 0; } 58% { transform: scale(.93) rotate(var(--r)); opacity: 1; } 76% { transform: scale(1.03) rotate(var(--r)); } }
+@keyframes bkThud { 30% { transform: translateY(1.5px); } 60% { transform: translateY(-.5px); } }
+@keyframes bkWrite { from { clip-path: inset(-2px 100% -2px -2px); } to { clip-path: inset(-2px -2px -2px -2px); } }
+@keyframes bkTag { from { opacity: 0; transform: translateY(-7px) rotate(-5deg); } }
+@keyframes bkFade { from { opacity: 0; } }
+@keyframes bkDot { 0% { transform: scale(0); } 70% { transform: scale(1.5); } }
+.the-bestiary [data-fx="kill"] { animation: bkThud .3s .22s both; }
+.the-bestiary [data-fx="kill"] .bk-slain { --r: -7deg; animation: bkStamp .42s cubic-bezier(.3,.05,.3,1) both; }
+.the-bestiary.bk-style-ledger [data-fx="kill"] .bk-slain { --r: -8deg; }
+.the-bestiary [data-fx="stamp"] .bk-stamp.true { --r: 6deg; animation: bkStamp .36s .1s cubic-bezier(.3,.05,.3,1) both; }
+.the-bestiary [data-fx="stamp"] .bk-stamp.false { --r: -5deg; animation: bkStamp .36s .1s cubic-bezier(.3,.05,.3,1) both; }
+.the-bestiary [data-fx="band"] .bk-band { animation: bkTag .32s ease-out both; }
+.the-bestiary [data-fx="band"] .bk-lab small { animation: bkFade .3s .25s both; }
+.the-bestiary [data-fx="band"] li, .the-bestiary [data-fx="band"] .bk-lore p, .the-bestiary [data-fx="paint"] { width: fit-content; }
+.the-bestiary [data-fx="band"] li, .the-bestiary [data-fx="band"] .bk-lore p, .the-bestiary [data-fx="paint"] { animation: bkPaint .6s var(--w, .3s) linear both, bkDry 3s var(--w, .3s) linear both, bkInkEdge 1.2s var(--w, .3s) linear backwards; }
+.the-bestiary .bk-dots i[data-fx="dot"] { animation: bkDot .35s var(--d, .1s) both; }
+/* the page turns: the old page folds up to the spine, its back comes down over the left page and is gone */
+@keyframes bkLeafFront { to { transform: perspective(1500px) rotateY(-90deg); filter: brightness(.72); } }
+@keyframes bkLeafBack { 0% { transform: perspective(1500px) rotateY(90deg); } 76% { transform: perspective(1500px) rotateY(4deg); opacity: 1; } 100% { transform: perspective(1500px) rotateY(0); opacity: 0; } }
+.the-bestiary .bk-leaf { position: absolute; top: 12px; bottom: 14px; pointer-events: none; z-index: 8; overflow: hidden; background: #efe3c6 var(--bk-img-paper) 0 0/var(--bk-paper-scale); }
+.the-bestiary.bk-night .bk-leaf { background-color: #2a2622; }
+.the-bestiary .bk-leaf.front { left: 50%; right: 12px; transform-origin: 0 50%; animation: bkLeafFront .3s ease-in both; }
+.the-bestiary .bk-leaf.back { left: 12px; right: 50%; transform-origin: 100% 50%; animation: bkLeafBack .42s .3s ease-out both; }
+.the-bestiary .bk-leaf.back::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.28)); }
+@container (max-width: 640px) { .the-bestiary .bk-leaf { display: none; } }
+/* the cover swings open */
+@keyframes bkLid { 0% { transform: perspective(1800px) rotateY(0); opacity: 1; } 85% { opacity: 1; } 100% { transform: perspective(1800px) rotateY(-118deg); opacity: 0; } }
+.the-bestiary .bk-lid { position: absolute; inset: 14px; z-index: 9; display: grid; place-items: center; transform-origin: 0 50%; pointer-events: none; background: #231c17 var(--bk-img-cover) center/var(--bk-cover-scale); box-shadow: inset 0 0 40px rgba(0,0,0,.7); border-radius: 6px; color: #e8dcc0; font-family: var(--bk-display); font-size: 2.6rem; font-weight: 600; text-align: center; animation: bkLid .85s .25s cubic-bezier(.5,0,.4,1) both; }
+.the-bestiary .bk-lid span { border: 1px solid rgba(232,220,192,.4); padding: 18px 34px; }
+.the-bestiary .bk-opening .bk-page { animation: bkFade .7s .35s both; }
+/* the Size Up: a small book rises beside the chat, opens on the creature, and goes */
+@keyframes bkRise { 0% { opacity: 0; transform: translateY(70px) scale(.92); } 11% { opacity: 1; transform: none; } 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(40px) scale(.96); } }
+@keyframes bkRiseTag { 0% { opacity: 0; transform: scale(2) rotate(-2deg); } 62% { opacity: 1; transform: scale(.94) rotate(-2deg); } 100% { transform: rotate(-2deg); } }
+.the-bestiary.bk-rise { position: fixed; right: var(--bk-rise-right, 320px); bottom: 20px; z-index: 110; width: 380px; height: 190px; padding: 9px; box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; cursor: pointer; background: #231c17 var(--bk-img-cover) center/var(--bk-cover-scale); border-radius: 6px; box-shadow: 0 12px 26px rgba(0,0,0,.6); color: var(--bk-ink); font-family: var(--bk-print); animation: bkRise 3.5s cubic-bezier(.3,.6,.3,1) both; }
+.the-bestiary.bk-rise > div { background: #efe3c6 var(--bk-img-paper) 0 0/var(--bk-paper-scale); padding: 12px; min-width: 0; display: grid; align-content: center; justify-items: center; gap: 6px; text-align: center; }
+.the-bestiary.bk-night.bk-rise > div { background-color: #2a2622; }
+.the-bestiary.bk-rise img, .the-bestiary.bk-rise .bk-port { width: 104px; height: 104px; object-fit: cover; border: 4px solid #f3ecd8; box-shadow: 0 1px 4px rgba(0,0,0,.45); box-sizing: border-box; display: block; }
+.the-bestiary.bk-mono.bk-rise img { filter: grayscale(1) contrast(1.05); }
+.the-bestiary.bk-rise b { font-family: var(--bk-display); font-size: 1.45rem; line-height: 1.05; font-weight: 600; color: var(--bk-title, var(--bk-ink)); overflow-wrap: anywhere; }
+.the-bestiary.bk-rise small { font-style: italic; font-size: .92rem; color: var(--bk-muted); line-height: 1.2; }
+.the-bestiary.bk-rise b, .the-bestiary.bk-rise small { animation: bkFade .3s .5s both; }
+.the-bestiary.bk-rise .bk-band { animation: bkRiseTag .34s 1.05s both; }
+/* A bounty on the creature sized up (the owner's pick B, 2026-11-23): a WANTED stamp beside the name, the price and the trader under it. */
+.the-bestiary.bk-rise.bk-rise-wanted { width: 470px; grid-template-columns: 178px 1fr; }
+.the-bestiary.bk-rise .bk-rise-head { justify-self: stretch; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; text-align: left; }
+.the-bestiary.bk-rise .bk-stamp { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; max-width: 9.5em; animation: bkFade .3s .8s both; }
+.the-bestiary.bk-rise .bk-stamp i { border: 2px solid var(--bk-accent); padding: 1px 8px; font-family: var(--bk-display); font-style: normal; font-variant: small-caps; font-size: 1rem; line-height: 1.25; letter-spacing: .14em; color: var(--bk-accent); }
+.the-bestiary.bk-rise .bk-stamp em { font-style: normal; font-size: .8rem; line-height: 1.2; text-align: right; color: var(--bk-muted); overflow-wrap: anywhere; }
+/* The same stamp on Lorekeeper's Size Up card and its What you learned window, on the row this module adds: found by what the row opens. */
+.lk-sib-row:has(> .lk-sib-open[data-lk-sib="the-bestiary"][data-lk-sib-open*='"wanted":true']) > b { display: inline-block; border: 2px solid #8f2f24; padding: 0 7px; font-variant: small-caps; font-weight: 400; letter-spacing: .14em; color: #8f2f24; }
+
+/* the page of the fight (0.12.0): rises when the encounter ends, the blows write in and the stamps land, a click sends it away */
+@keyframes bkRecapIn { from { opacity: 0; transform: translateY(60px) scale(.94); } }
+@keyframes bkRecapOut { to { opacity: 0; transform: translateY(24px); } }
+@keyframes bkRecapRow { from { opacity: 0; transform: translateY(6px); } }
+.the-bestiary.bk-recap { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; pointer-events: none; }
+.the-bestiary .bk-recap-sheet { width: min(700px, 92vw); max-height: 88vh; box-sizing: border-box; padding: 13px; pointer-events: auto; cursor: pointer; background: #231c17 var(--bk-img-cover) center/var(--bk-cover-scale); border-radius: 6px; box-shadow: 0 18px 40px rgba(0,0,0,.65); animation: bkRecapIn .45s cubic-bezier(.22,1,.36,1) both, bkRecapOut .4s var(--out) ease-in forwards; }
+.the-bestiary.bk-recap.wide .bk-recap-sheet { width: min(980px, 94vw); }
+.the-bestiary .bk-recap-page { box-sizing: border-box; padding: 20px 32px 16px; display: grid; gap: 8px; background: #efe3c6 var(--bk-img-paper) 0 0/var(--bk-paper-scale); color: var(--bk-ink); font-family: var(--bk-print); font-size: 16px; }
+.the-bestiary.bk-night .bk-recap-page { background-color: #2a2622; }
+.the-bestiary .bk-recap-title { font-family: var(--bk-display); font-weight: 600; font-size: 2.2rem; line-height: 1.05; color: var(--bk-title, var(--bk-ink)); }
+.the-bestiary .bk-recap .bk-rule { margin-top: 0; }
+.the-bestiary.bk-recap.wide .bk-recap-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
+.the-bestiary .bk-recap-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 92px; gap: 12px; align-items: center; min-height: 50px; padding: 3px 0; border-bottom: 1px dotted var(--bk-rule); font-size: 1.1rem; line-height: 1.2; animation: bkRecapRow .3s var(--d) ease-out both; }
+.the-bestiary .bk-recap-row small { display: block; font-style: italic; font-size: .95rem; color: var(--bk-dim); }
+.the-bestiary .bk-recap-row.fell, .the-bestiary .bk-recap-row.fell small { color: var(--bk-few); }
+.the-bestiary .bk-recap-mark { height: 38px; --r: -7deg; transform: rotate(-7deg); opacity: .85; background: var(--bk-img-slain) center/contain no-repeat; animation: bkStamp .38s calc(var(--d) + .28s) cubic-bezier(.3,.05,.3,1) both; }
+.the-bestiary .bk-recap-sum { text-align: center; font-variant: small-caps; letter-spacing: .04em; color: var(--bk-muted); animation: bkFade .4s var(--d) both; }
+
+/* wax and ink (0.13.0), a look's choice: the seal drips and presses, new writing goes on red and dries to the ink */
+@keyframes bkWax { 0% { transform: translateY(-46px) scale(.1); opacity: 0; } 22% { opacity: 1; transform: translateY(-4px) scale(.16); } 34% { transform: translateY(0) scale(.2); } 62% { transform: scale(.86) rotate(-8deg); } 70% { transform: scale(1.14, 1.05) rotate(-8deg); filter: brightness(.82); } 84% { transform: scale(.98) rotate(-8deg); } }
+@keyframes bkDry { 0%, 45% { color: var(--bk-accent); } }
+.the-bestiary.bk-motion-wax [data-fx="kill"] .bk-slain { animation: bkWax 1.05s cubic-bezier(.3,.1,.3,1) both; }
+.the-bestiary.bk-motion-wax .bk-recap-mark { animation: bkWax 1.05s calc(var(--d) + .12s) cubic-bezier(.3,.1,.3,1) both; }
+.the-bestiary.bk-motion-wax .bk-recap-row:not(.fell) { animation: bkRecapRow .3s var(--d) ease-out both, bkDry 3.4s var(--d) linear both; }
+.the-bestiary.bk-motion-wax.bk-rise:not(.bk-reveal, .bk-first)::after { content: ""; position: absolute; right: 14px; top: 14px; width: 66px; height: 66px; z-index: 4; background: var(--bk-img-slain) center/contain no-repeat; animation: bkWax 1.05s .9s cubic-bezier(.3,.1,.3,1) both; }
+
+/* the new tally stroke draws itself (0.15.0) */
+@keyframes bkPen { to { stroke-dashoffset: 0; } }
+.the-bestiary .bk-marks path.new { stroke-dasharray: 1; stroke-dashoffset: 1; animation: bkPen .38s .15s ease-out forwards; }
+
+/* a mystery lifted (0.15.0): the party's name is struck out and the true one written beneath, the sketch becomes the picture */
+@keyframes bkStrike { to { transform: scaleX(1); } }
+@keyframes bkShow { to { opacity: 1; } }
+.the-bestiary .bk-reveal-pic { position: relative; display: block; width: 104px; height: 104px; overflow: hidden; border: 4px solid #f3ecd8; box-shadow: 0 1px 4px rgba(0,0,0,.45); box-sizing: border-box; background-color: #e9ddbd; }
+.the-bestiary .bk-reveal-pic .sketch { position: absolute; inset: 0; }
+.the-bestiary.bk-rise .bk-reveal-pic img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; box-shadow: none; opacity: 0; animation: bkShow .7s 1.45s forwards; }
+.the-bestiary .bk-reveal-old { position: relative; font-style: italic; font-size: 1.05rem; line-height: 1.1; color: var(--bk-dim); }
+.the-bestiary .bk-reveal-old::after { content: ""; position: absolute; left: -3px; right: -3px; top: 55%; height: 2px; background: var(--bk-accent); transform: scaleX(0); transform-origin: 0 50%; animation: bkStrike .4s .9s ease-in forwards; }
+.the-bestiary.bk-rise.bk-reveal b { animation: bkWrite .7s 1.35s linear both, bkDry 2.2s 1.35s linear both; }
+
+/* a first meeting (0.15.0): a cut-out picture starts as its own shadow; a square one is set down and the name written in */
+@keyframes bkShade { from { filter: brightness(0); } }
+@keyframes bkGone { to { opacity: 0; } }
+.the-bestiary .bk-first-q { font-family: var(--bk-display); font-weight: 600; font-size: 1.45rem; line-height: 1.05; color: var(--bk-title, var(--bk-ink)); }
+.the-bestiary .bk-swap { display: grid; justify-items: center; } .the-bestiary .bk-swap > * { grid-area: 1 / 1; }
+.the-bestiary.bk-rise.bk-shadow img { border: 0; box-shadow: none; object-fit: contain; animation: bkShade 1.1s 1.1s ease-out both; }
+.the-bestiary.bk-rise.bk-shadow.bk-framed img { border: 4px solid #f3ecd8; box-shadow: 0 1px 4px rgba(0,0,0,.45); object-fit: cover; }
+.the-bestiary.bk-rise.bk-shadow .bk-first-q { animation: bkGone .3s 1.3s both; }
+.the-bestiary.bk-rise.bk-shadow b { animation: bkFade .5s 1.5s both; } .the-bestiary.bk-rise.bk-shadow small { animation: bkFade .4s 1.8s both; }
+.the-bestiary.bk-rise.bk-plain img { animation: bkTag .4s .6s ease-out both; } .the-bestiary.bk-rise.bk-plain b { animation: bkWrite .6s 1s linear both; } .the-bestiary.bk-rise.bk-plain small { animation: bkFade .4s 1.55s both; }
+
+/* finishing touches (0.16.0) */
+.the-bestiary [data-fx="write"] .bk-hand { animation: bkPaint 1.1s .1s linear both, bkDry 3s .1s linear both; }
+@keyframes bkKnownLine { 0% { transform: scaleX(0); opacity: 1; } 30% { transform: scaleX(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.the-bestiary .bk-known-line { display: block; height: 2px; margin-top: 3px; background: var(--bk-accent); transform-origin: 0 50%; animation: bkKnownLine 2.5s .6s ease-out both; }
+/* a new deed unrolls into the log (Inked unroll): clip and a small drop, never its height */
+@keyframes bkSlideIn { from { opacity: 0; transform: translateY(-4%); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0); } }
+.the-bestiary .bk-log li[data-fx="slide"] { animation: bkSlideIn .6s .1s cubic-bezier(.25,.8,.3,1) both; }
+.the-bestiary .bk-peek { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.the-bestiary .bk-peek .bk-hand { font-size: 1.25rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.the-bestiary .bk-face { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 8px; vertical-align: middle; overflow: hidden; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--bk-ink); background: color-mix(in srgb, var(--bk-ink) 22%, transparent); font-size: .8rem; line-height: 1; }
+.the-bestiary .bk-face img { width: 100%; height: 100%; object-fit: cover; border: 0; display: block; }
+.the-bestiary.bk-mono .bk-face img { filter: grayscale(1); }
+.the-bestiary .bk-how { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.the-bestiary .bk-how li { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 12px; align-items: start; line-height: 1.3; }
+.the-bestiary .bk-how .bk-band { justify-self: start; white-space: nowrap; }
+[data-tool="the-bestiary"].bk-news { position: relative; }
+[data-tool="the-bestiary"].bk-news::after { content: ""; position: absolute; right: 4px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: #c0392b; box-shadow: 0 0 0 2px rgba(0,0,0,.7); pointer-events: none; }
+
+/* the last three (0.17.0): stamped chat cards, little books for the looks, notes by creature */
+.chat-message .bk-card.bk-chat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding: 9px 11px; border-radius: 3px; color: var(--bk-ink); font-family: var(--bk-print); font-size: 15px; line-height: 1.25; background: #efe3c6 var(--bk-img-paper) 0 0/var(--bk-paper-scale); box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.chat-message .bk-card.bk-chat.bk-night { background-color: #2a2622; }
+.chat-message .bk-chat b { display: block; font-family: var(--bk-display); font-weight: 600; font-size: 1.3rem; line-height: 1.05; color: var(--bk-title, var(--bk-ink)); }
+.chat-message .bk-chat small { display: block; font-style: italic; font-size: .88rem; color: var(--bk-dim); }
+.chat-message .bk-chat .bk-card-open { color: var(--bk-faint); --button-text-color: var(--bk-faint); }
+.chat-message .bk-chat > img { width: 46px; height: 46px; object-fit: cover; border: 2px solid #f3ecd8; box-sizing: border-box; display: block; }
+.chat-message .bk-chat.bk-mono > img { filter: grayscale(1); }
+.chat-message .bk-card-mark { width: 70px; height: 58px; background: var(--bk-img-slain) center/contain no-repeat; transform: rotate(-8deg); }
+.the-bestiary .bk-minis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.the-bestiary .bk-mini-btn { all: unset; display: grid; gap: 3px; cursor: pointer; text-align: center; font-family: var(--bk-print); font-style: italic; font-size: .9rem; line-height: 1.1; color: var(--bk-dim); }
+.the-bestiary .bk-mini-btn:focus-visible, .the-bestiary .bk-mini-btn.on { outline: 2px solid var(--bk-accent); outline-offset: 2px; }
+.the-bestiary .bk-mini-btn.on { color: var(--bk-ink); }
+.the-bestiary .bk-mini { display: grid; grid-template-columns: 1fr 1fr; height: 62px; padding: 5px; box-sizing: border-box; border-radius: 3px; background: #231c17 var(--c) center/200px; box-shadow: 0 1px 3px rgba(0,0,0,.45); }
+.the-bestiary .bk-mini i { display: grid; place-items: center; overflow: hidden; background: #efe3c6 var(--p) 0 0/220px; font: normal 600 11px var(--d); color: var(--t); }
+.the-bestiary .bk-note-group { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 6px 10px; align-items: center; padding-top: 4px; }
+.the-bestiary .bk-note-group .bk-link { justify-self: start; justify-content: flex-start; font-family: var(--bk-display); font-weight: 600; font-size: 1.25rem; line-height: 1.1; color: var(--bk-title, var(--bk-ink)); text-decoration: none; }
+.the-bestiary .bk-note-rows { grid-column: 2; display: grid; gap: 7px; }
+.the-bestiary .bk-note-rows .bk-q { padding-bottom: 5px; border-bottom: 1px dotted var(--bk-rule); }
+.the-bestiary .bk-note-rows .bk-hand { font-size: 1.25rem; }
+
+/* the Look page (0.5.0): pictures, type, inks and props */
+.the-bestiary .bk-look { display: grid; gap: 10px; }
+.the-bestiary .bk-look-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+@container (max-width: 640px) { .the-bestiary .bk-look-grid { grid-template-columns: 1fr; } }
+.the-bestiary .bk-field { display: grid; gap: 2px; min-width: 0; }
+.the-bestiary .bk-field > label { font-size: .95rem; color: var(--bk-dim); }
+.the-bestiary .bk-file { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.the-bestiary .bk-file .bk-line { flex: 1 1 auto; min-width: 0; }
+.the-bestiary .bk-inks { display: flex; gap: 14px; flex-wrap: wrap; }
+.the-bestiary .bk-ink { display: flex; gap: 6px; align-items: center; font-size: .95rem; color: var(--bk-dim); }
+.the-bestiary .bk input[type="color"] { width: 28px; height: 22px; padding: 0; border: 1px solid var(--bk-dash); background: none; border-radius: 0; cursor: pointer; }
+.the-bestiary .bk-look .bk-ticks { grid-template-columns: 1fr 1fr; }
+.the-bestiary .bk-look input[type="file"] { display: none; }
+
+/* 0.7.0: pack counts, last seen, yet to learn, GM notes, picture drops, book files */
+.the-bestiary .bk-pack { font-size: .85rem; color: var(--bk-muted); font-variant-numeric: tabular-nums; }
+.the-bestiary .bk-yet { margin: -4px 0 0; font-size: .95rem; color: var(--bk-muted); font-style: italic; }
+.the-bestiary .bk-yet b { font-style: normal; font-weight: 500; font-variant: small-caps; color: var(--bk-muted); }
+.the-bestiary .bk-gmnote { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+.the-bestiary .bk-gmnote textarea { background: none; border: 0; border-bottom: 1px dashed var(--bk-dash); border-radius: 0; color: var(--bk-ink); font-family: var(--bk-print); font-size: .95rem; line-height: 1.35; padding: 4px 2px; resize: vertical; min-height: 0; }
+.the-bestiary .bk-gmnote textarea::placeholder { font-style: italic; color: var(--bk-faint); opacity: 1; }
+.the-bestiary .bk-gmnote textarea:focus { outline: none; box-shadow: none; border-bottom-color: var(--bk-ink); }
+.the-bestiary .bk-shot.bk-drop { outline: 2px dashed var(--bk-accent); outline-offset: 4px; }
+.the-bestiary .bk-books { align-items: baseline; }
+.the-bestiary .bk-ready { display: grid; gap: 10px; }
+.the-bestiary .bk-ready-row { display: grid; gap: 4px; }
+.the-bestiary .bk-ready-name { font-family: var(--bk-display); font-weight: 600; font-size: 1.1rem; line-height: 1.2; }
+.the-bestiary .bk-import-page input[type="file"], .the-bestiary #bk-book-file { display: none; }
+
+/* The pen: a name traced in thin lines and filled with ink, then lines brushed on wet. */
+@property --bk-x { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@keyframes bkPaint { from { --bk-x: -12%; } to { --bk-x: 112%; } }
+@keyframes bkInkEdge { 0%, 99% { filter: url(#bk-ink-wet); } }
+@keyframes bkPenTrace { to { stroke-dashoffset: 0; } }
+@keyframes bkPenFill { to { fill-opacity: 1; stroke-opacity: 0; } }
+.the-bestiary [data-fx="band"] li, .the-bestiary [data-fx="band"] .bk-lore p, .the-bestiary [data-fx="paint"], .the-bestiary [data-fx="write"] .bk-hand {
+  -webkit-mask-image: linear-gradient(90deg, #000 var(--bk-x), transparent calc(var(--bk-x) + 11%)); mask-image: linear-gradient(90deg, #000 var(--bk-x), transparent calc(var(--bk-x) + 11%)); }
+.the-bestiary .bk-defs { position: absolute; }
+.the-bestiary .bk-head h2 { position: relative; }
+.the-bestiary .bk-pen-on, .the-bestiary .bk-head h2:has(.bk-pen-on)::first-letter { -webkit-text-fill-color: transparent; }
+.the-bestiary .bk-pen-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.the-bestiary .bk-pen-svg text { font: inherit; font-variant-ligatures: none; letter-spacing: 0; text-transform: none; fill: currentColor; fill-opacity: 0; stroke: currentColor; stroke-width: .025em; stroke-dasharray: var(--dash) var(--dash); stroke-dashoffset: var(--dash); animation: bkPenTrace .9s var(--d) ease-in-out forwards, bkPenFill .55s calc(var(--d) + .55s) ease-out forwards; }
+.the-bestiary.bk-style-ledger .bk-pen-svg text { stroke-width: .03em; }
+.the-bestiary img.bk-gone { visibility: hidden; }
+
+/* 0.20.0: turning back, signed knowledge, the pen on the table's moments */
+@keyframes bkLift { to { transform: perspective(1500px) rotateY(90deg); filter: brightness(.72); } }
+@keyframes bkLand { from { transform: perspective(1500px) rotateY(-90deg); } }
+.the-bestiary .bk-leaf.rold { left: 50%; right: 12px; z-index: 7; }
+.the-bestiary .bk-leaf.rlift { left: 12px; right: 50%; transform-origin: 100% 50%; animation: bkLift .3s ease-in both; }
+.the-bestiary .bk-leaf.rland { left: 50%; right: 12px; transform-origin: 0 50%; animation: bkLand .42s .3s ease-out both; }
+.the-bestiary .bk-sig { display: grid; justify-items: end; gap: 0; margin-top: 4px; color: var(--bk-hand-ink); }
+.the-bestiary .bk-sig-name { position: relative; font-family: var(--bk-hand); font-weight: 600; font-size: 1.5rem; line-height: 1; }
+.the-bestiary .bk-flourish { display: block; width: 110px; height: 12px; overflow: visible; }
+.the-bestiary .bk-flourish path { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.the-bestiary [data-fx="band"] .bk-flourish path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: bkPen .5s var(--w, 1s) ease-out forwards; }
+.the-bestiary .bk-who { display: block; position: relative; }
+.the-bestiary .bk-recap-title { position: relative; }
+.the-bestiary.bk-rise.bk-shadow.bk-inked-name b { animation: none; display: block; position: relative; }
+.the-bestiary .bk-waiting { display: inline-block; min-width: 1.3em; padding: 0 .3em; border-radius: 999px; background: var(--bk-accent); color: #fff; font-size: .75em; line-height: 1.4; text-align: center; font-variant: normal; }
+.the-bestiary .bk-night-btn { justify-self: start; width: fit-content; }
+
+/* 0.24.0: a row writes into the index, cards arrive, a new look washes in, the Tally folds, a portrait lifts */
+.the-bestiary .bk-name { position: relative; }
+.the-bestiary:not(.bk-still) .bk-row .bk-port { transition: transform .22s ease-out, box-shadow .22s ease-out; }
+.the-bestiary:not(.bk-still) .bk-row:is(:hover, :focus-visible) .bk-port { transform: translateY(-2px) rotate(-4deg) scale(1.12); box-shadow: 0 4px 8px rgba(0,0,0,.35); }
+/* narrowing the Tally: the other entries fold up and fade (transform, opacity, clip only); the redraw then closes the gaps */
+@keyframes bkFold { to { opacity: 0; transform: scaleY(.6); clip-path: inset(0 0 100% 0); } }
+.the-bestiary .bk-log li.bk-fold, .the-bestiary .bk-tally-when.bk-fold { transform-origin: 50% 0; animation: bkFold .45s var(--d, 0s) ease-in-out forwards; }
+@keyframes bkArrive { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.chat-message .bk-card.bk-arrive { animation: bkArrive .6s ease-out both; }
+@keyframes bkInkDrop { from { clip-path: circle(0% at 20px 50%); } to { clip-path: circle(150% at 20px 50%); } }
+.the-bestiary .bk-row.bk-inkdrop { animation: bkInkDrop .9s ease-out both; }
+.chat-message .bk-chat b { position: relative; }
+@keyframes bkWash { from { --bk-x: -10%; } to { --bk-x: 110%; } }
+.the-bestiary.bk-washlayer { position: absolute; z-index: 50; pointer-events: none; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent var(--bk-x), #000 calc(var(--bk-x) + 8%)); mask-image: linear-gradient(90deg, transparent var(--bk-x), #000 calc(var(--bk-x) + 8%)); animation: bkWash .9s ease-in-out both; }
+.the-bestiary.bk-washlayer > .window-content { height: 100%; }
+
+/* 0.28.0: heard, not seen: rings of sound where the picture will be (pick B) */
+.the-bestiary .bk-port.heard, .the-bestiary .bk-shot.heard { display: grid; place-items: center; }
+.the-bestiary .bk-ripple { width: 78%; height: 78%; overflow: visible; }
+.the-bestiary .bk-ripple path { fill: none; stroke: var(--bk-dim); stroke-linecap: round; }
+.the-bestiary .bk-ripple circle { fill: var(--bk-ink); }
+
+/* first seen by: signed under the portrait (pick B) */
+.the-bestiary .bk-seenby { font-family: var(--bk-hand); color: var(--bk-hand-ink); font-size: 1.15rem; text-align: center; line-height: 1; }
+
+/* a trophy: a paper tag tied under the portrait (pick B) */
+.the-bestiary .bk-trophy { position: relative; justify-self: center; margin-top: 6px; padding: 5px 10px 5px 18px; background: #efe2bf; color: #3b2a1a; font-family: var(--bk-hand); font-size: 1.15rem; line-height: 1.05; transform: rotate(-3deg); box-shadow: 1px 2px 5px #0004; clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); max-width: 150px; text-align: center; }
+.the-bestiary .bk-trophy::before { content: ""; position: absolute; left: 7px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: #d8c9a6; box-shadow: inset 0 0 0 1px #0004; }
+.the-bestiary .bk-trophy small { display: block; font-family: var(--bk-print); font-size: .74rem; font-style: italic; color: #6b5a44; }
+
+/* got away: a stamp beside the kills (pick B) */
+.the-bestiary .bk-escaped { display: inline-block; white-space: nowrap; font-family: var(--bk-display); text-transform: uppercase; letter-spacing: .14em; font-size: .95rem; color: var(--bk-accent); border: 2px solid var(--bk-accent); padding: 1px 8px 0; transform: rotate(-6deg); opacity: .85; margin: 4px 0 0 6px; }
+
+/* a shape worn: a seal with the wearer's initial above the bands (pick B) */
+.the-bestiary .bk-shape-seal { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; font-style: italic; color: var(--bk-dim); }
+.the-bestiary .bk-shape-seal b { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--bk-accent); color: #f3ead6; font-family: var(--bk-display); font-style: normal; font-size: 1rem; box-shadow: 0 0 0 2px color-mix(in srgb, var(--bk-accent) 40%, transparent); }
+
+/* struck: a row of damage words (pick B) */
+.the-bestiary .bk-struck { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.the-bestiary .bk-struck .bk-chip { display: inline-flex; gap: 6px; align-items: baseline; border: 1px solid var(--bk-rule); padding: 2px 9px 3px; font-size: .95rem; background: color-mix(in srgb, var(--bk-ink) 4%, transparent); }
+.the-bestiary .bk-struck .bk-chip b { font-family: var(--bk-display); font-weight: 400; }
+.the-bestiary .bk-struck .bk-chip i { font-style: italic; color: var(--bk-dim); font-size: .85rem; }
+.the-bestiary .bk-struck .bk-chip.deep { border-color: var(--bk-accent); } .the-bestiary .bk-struck .bk-chip.deep i { color: var(--bk-accent); }
+.the-bestiary .bk-struck .bk-chip.nothing b { text-decoration: line-through; text-decoration-color: var(--bk-accent); text-decoration-thickness: 2px; }
+
+/* wanted: a line in the details, a diamond for each one turned in (pick B) */
+.the-bestiary .bk-want b { color: var(--bk-accent); }
+.the-bestiary .bk-want small { font-style: italic; color: var(--bk-muted); }
+.the-bestiary .bk-diamonds { display: inline-flex; gap: 4px; vertical-align: middle; margin-left: 4px; }
+.the-bestiary .bk-diamonds i { width: 7px; height: 7px; border: 1px solid var(--bk-accent); transform: rotate(45deg); }
+.the-bestiary .bk-diamonds i.on { background: var(--bk-accent); }
+.the-bestiary .bk-wanted-row { display: grid; grid-template-columns: auto minmax(0, 1fr) 5.5em auto; gap: 6px; align-items: center; }
+
+/* the encounter tracker: the book's dots and the Size Up bar (pick B) */
+.bk-trk-dots { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+.bk-trk-dots i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid color-mix(in srgb, currentColor 55%, transparent); }
+.bk-trk-dots i.folk.on { background: #7aa06a; border-color: #7aa06a; }
+.bk-trk-dots i.hunters.on { background: #c9a14a; border-color: #c9a14a; }
+.bk-trk-dots i.few.on { background: #b5473b; border-color: #b5473b; }
+.bk-trk-bar { margin: 4px 8px 6px; display: grid; gap: 4px; font-size: 12px; line-height: 1.2; color: var(--color-text-secondary, #c8c2b4); }
+.bk-trk-track { display: flex; gap: 4px; }
+.bk-trk-track i { flex: 1; height: 6px; border-radius: 3px; background: #f0d27a; }
+.bk-trk-track i.used { background: color-mix(in srgb, currentColor 22%, transparent); }
+/* E5: the GM's tell strip under a creature's row, shown on hover or keyboard focus; and Tell Folk for all. */
+.bk-trk-tell { display: none; flex-basis: 100%; order: 99; gap: 6px; align-items: center; padding: 4px 0 2px 34px; font-size: 12px; }
+li.combatant:hover > .bk-trk-tell, li.combatant:focus-within > .bk-trk-tell { display: flex; }
+li.combatant:has(> .bk-trk-tell) { flex-wrap: wrap; }
+.bk-trk-tell .bk-trk-word { color: var(--color-text-secondary, #c8c2b4); }
+.bk-trk-tell button { flex: none; width: auto; height: 22px; line-height: 20px; padding: 0 6px; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 3px; background: none; color: inherit; --button-text-color: currentColor; }
+.bk-trk-tell button:hover, .bk-trk-tell button:focus-visible { border-color: #f0d27a; }
+.bk-trk-tell .bk-trk-open { margin-left: auto; border-color: transparent; color: var(--color-text-secondary, #c8c2b4); --button-text-color: var(--color-text-secondary, #c8c2b4); }
+.bk-trk-seal { font-style: normal; width: 13px; height: 16px; border-radius: 7px 7px 2px 2px; display: inline-grid; place-items: center; font-family: "IM Fell English SC", serif; font-size: 9px; color: #f6efdd; }
+.bk-trk-seal.folk { background: #3f5a2a; } .bk-trk-seal.hunters { background: #7a5a1a; } .bk-trk-seal.few { background: #8a2a1a; }
+.bk-trk-all { display: block; width: auto; margin: 4px 8px; padding: 0 8px; height: 24px; line-height: 22px; font-size: 12px; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 3px; background: none; color: inherit; --button-text-color: currentColor; }
+.bk-trk-all:hover, .bk-trk-all:focus-visible { border-color: #f0d27a; }
+/* 0.57.0: Foundry's light theme. The tracker sits on Foundry's own sidebar, so its pale gold reads dark on light paper. */
+.theme-light .bk-trk-track i { background: #9a7414; }
+.theme-light .bk-trk-track i.used { background: color-mix(in srgb, currentColor 18%, transparent); }
+.theme-light :is(.bk-trk-tell button, .bk-trk-all):is(:hover, :focus-visible) { border-color: #9a7414; }
+.theme-light .bk-trk-dots i { width: 8px; height: 8px; border-color: color-mix(in srgb, currentColor 80%, transparent); }
+.theme-light .bk-trk-dots i.folk.on { background: #3f6a2e; border-color: #2c4a20; }
+.theme-light .bk-trk-dots i.hunters.on { background: #8a6512; border-color: #5e440a; }
+.theme-light .bk-trk-dots i.few.on { background: #9a3328; border-color: #6a2219; }
+.theme-light .theme-dark .bk-trk-track i { background: #f0d27a; }
+.theme-light .theme-dark :is(.bk-trk-tell button, .bk-trk-all):is(:hover, :focus-visible) { border-color: #f0d27a; }
+.theme-light .theme-dark .bk-trk-dots i { width: 7px; height: 7px; border-color: color-mix(in srgb, currentColor 55%, transparent); }
+.theme-light .theme-dark .bk-trk-dots i.folk.on { background: #7aa06a; border-color: #7aa06a; }
+.theme-light .theme-dark .bk-trk-dots i.hunters.on { background: #c9a14a; border-color: #c9a14a; }
+.theme-light .theme-dark .bk-trk-dots i.few.on { background: #b5473b; border-color: #b5473b; }
+
+/* 0.29.0: Configure Settings, Bestiary's tab: headings over the groups and the quick setups (pick A) */
+.bk-set-head { margin: 14px 0 2px; padding-bottom: 4px; border-bottom: 1px solid color-mix(in srgb, var(--color-warm-1, #ff6400) 55%, transparent); font-size: var(--font-size-13, 13px); letter-spacing: .1em; text-transform: uppercase; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.bk-set-head small { text-transform: none; letter-spacing: 0; font-style: italic; opacity: .7; font-weight: 400; }
+.bk-quick { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 4px 0 8px; }
+.bk-quick button { width: auto; flex: none; padding: 2px 10px; }
+.bk-quick button.on { box-shadow: 0 0 4px var(--color-warm-1, #ff6400); }
+.bk-set-off { display: none !important; }
+.bk-quick-note { flex-basis: 100%; font-style: italic; opacity: .8; }
+
+/* 0.30.0: wounds seen, blood drops under the portrait (pick B) */
+.the-bestiary .bk-wound { display: grid; justify-items: center; gap: 2px; font-size: .8rem; font-style: italic; color: var(--bk-dim); }
+.the-bestiary .bk-drops { display: inline-flex; gap: 3px; }
+.the-bestiary .bk-drops i { width: 8px; height: 11px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; border: 1px solid var(--bk-blood, #8b1a12); transform: rotate(180deg); }
+.the-bestiary .bk-drops i.on { background: var(--bk-blood, #8b1a12); }
+/* blood stays red on dark night paper */
+.the-bestiary.bk-night { --bk-blood: #d8454a; }
+/* hunting marks on the Tally (pick B) */
+.the-bestiary .bk-marks-c { font-style: italic; color: var(--bk-dim); font-size: .85rem; line-height: 1.2; }
+.the-bestiary .bk-rank th, .the-bestiary .bk-rank td:first-child, .the-bestiary .bk-rank td.num { white-space: nowrap; }
+.the-bestiary .bk-rank td.bk-marks-c { min-width: 8em; padding-left: 8px; }
+
+/* 0.31.0: the Struck label in every look: a quiet ink, never a band's colour */
+.the-bestiary .bk-band.struck { color: var(--bk-dim); }
+.the-bestiary.bk-night .bk-band.struck { color: var(--bk-dim); }
+.the-bestiary.bk-style-folio .bk-band.struck { background: var(--bk-dim); color: #fff; }
+
+/* 0.31.0: Inked rules. Past the third line of a band, lines dry in with a short blur and no wet edge (the displacement filter
+   costs a repaint per line), so only the first three carry the pen's wet ink. */
+@keyframes bkDryIn { from { opacity: 0; filter: blur(3px); } to { opacity: 1; filter: blur(0); } }
+.the-bestiary [data-fx="band"] :is(li, p).bk-dry-in, .the-bestiary [data-fx="band"] .bk-lore p.bk-dry-in { -webkit-mask-image: none; mask-image: none; animation: bkDryIn .55s var(--w, .3s) ease-out both, bkDry 3s var(--w, .3s) linear both; }
+/* the book shuts: the cover folds over the pages, then the window goes */
+@keyframes bkLidShut { from { transform: perspective(1800px) rotateY(-118deg); opacity: 0; } 30% { opacity: 1; } to { transform: perspective(1800px) rotateY(0); opacity: 1; } }
+.the-bestiary .bk-lid.bk-shut { animation: bkLidShut .45s cubic-bezier(.5,0,.4,1) both; }
+.the-bestiary.bk-closing .bk-page { animation: bkGone .3s .1s both; }
+/* got away: the mark is drawn with the pen, left to right */
+.the-bestiary .bk-escaped[data-fx="away"] { animation: bkWrite .5s .15s cubic-bezier(.5,0,.3,1) both; }
+/* a bounty filled or a trophy kept: the seal lands (Inked seal), keeping each mark's own turn */
+@keyframes bkSealDiamond { from { transform: scale(1.7) rotate(31deg); opacity: 0; } to { transform: rotate(45deg); opacity: 1; } }
+@keyframes bkSealTag { from { transform: scale(1.7) rotate(-17deg); opacity: 0; } to { transform: rotate(-3deg); opacity: 1; } }
+.the-bestiary .bk-diamonds i[data-fx="seal"] { animation: bkSealDiamond .45s .2s cubic-bezier(.3,.05,.3,1) both; }
+.the-bestiary .bk-trophy[data-fx="seal"] { animation: bkSealTag .45s .2s cubic-bezier(.3,.05,.3,1) both; }
+/* the card's way to its page is a real button, reachable by keyboard, dressed as the quiet link it was */
+.chat-message .bk-card button.bk-card-open { display: inline; width: auto; height: auto; min-height: 0; margin: 2px 0 0; padding: 0; border: 0; background: none; box-shadow: none; line-height: 1.2; text-align: left; font-family: inherit; color: var(--bk-faint); }
+.chat-message .bk-card button.bk-card-open:hover { opacity: 1; }
+.chat-message .bk-card button.bk-card-open:focus-visible { outline: 2px solid var(--bk-accent); outline-offset: 2px; }
+
+/* 0.32.0: Chapter Plates (the owner's look C). A creature opens on a coloured plate: its portrait in an arch, its
+   name and tally in the plate's lettering, a cord along the foot. The details sit beneath in columns, and Folk,
+   Hunters and Few stand side by side as three arched panels, each under its seal; what is not yet known is veiled.
+   The plate, its lettering and its trim are three inks on the Look page. */
+.the-bestiary { --bk-plate: #55201b; --bk-plate-ink: #f3ecd8; --bk-plate-trim: #d3ae5e; }
+.the-bestiary:not(.bk-no-tear) .bk-pages { padding-right: 58px; }
+.the-bestiary .bk-head { display: block; position: relative; }
+.the-bestiary:not(.bk-no-tear) .bk-head { margin-top: 8px; }
+.the-bestiary .bk-head + .bk-rule, .the-bestiary .bk-peek + .bk-rule { display: none; }
+/* the veiled panels already say what is still to learn */
+.the-bestiary .bk-yet { display: none; }
+.the-bestiary .bk-kindrow { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
+.the-bestiary .bk-kindrow:empty { display: none; }
+.the-bestiary .bk-plate { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: end; margin: 0 -34px 0 -26px; padding: 14px 34px 10px 26px; background: var(--bk-plate); color: var(--bk-plate-ink); }
+.the-bestiary .bk-plate::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: var(--bk-plate-trim);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M0 5q2.5-6 5 0t5 0M0 5q2.5 6 5 0t5 0' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") 0 0/10px 10px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M0 5q2.5-6 5 0t5 0M0 5q2.5 6 5 0t5 0' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") 0 0/10px 10px repeat-x; }
+.the-bestiary .bk-plate .bk-shot { width: 96px; height: 116px; margin: 0; padding: 0; border: 2px solid var(--bk-plate-trim); border-bottom: 0; border-radius: 999px 999px 0 0; transform: none; box-shadow: none; overflow: hidden; background-color: rgba(0,0,0,.28); box-sizing: border-box; }
+.the-bestiary .bk-plate .bk-shot::before, .the-bestiary .bk-plate .bk-shot::after { display: none; }
+.the-bestiary .bk-plate .bk-shot.unk { border-style: solid; border-color: var(--bk-plate-trim); color: var(--bk-plate-trim); font-family: var(--bk-display); font-size: 2.6rem; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bk-plate-trim) 16%, transparent) 0 1px, transparent 1px 5px), rgba(0,0,0,.28); }
+.the-bestiary .bk-plate .bk-shot.heard { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bk-plate-trim) 16%, transparent) 0 1px, transparent 1px 5px), rgba(0,0,0,.28); }
+.the-bestiary .bk-plate .bk-ripple path { stroke: var(--bk-plate-ink); } .the-bestiary .bk-plate .bk-ripple circle { fill: var(--bk-plate-ink); }
+.the-bestiary .bk-plate-text { display: grid; gap: 4px; padding-bottom: 12px; min-width: 0; }
+.the-bestiary .bk-plate h2 { color: var(--bk-plate-ink); font-size: 2.3rem; line-height: 1; }
+.the-bestiary.bk-style-ledger .bk-plate h2::first-letter { color: var(--bk-plate-trim); }
+.the-bestiary.bk-style-folio .bk-plate h2 { font-size: 1.6rem; }
+.the-bestiary .bk-plate .bk-flag { color: var(--bk-plate-trim); border-color: var(--bk-plate-trim); }
+.the-bestiary .bk-plate .bk-known-line { background: var(--bk-plate-trim); margin-top: 0; }
+.the-bestiary .bk-plate .bk-alias-text, .the-bestiary .bk-kind { margin: 0; font-style: italic; font-size: .95rem; line-height: 1.25; color: color-mix(in srgb, var(--bk-plate-ink) 82%, transparent); }
+.the-bestiary .bk-plate .bk-wound { display: flex; align-items: center; justify-items: start; gap: 6px; font-size: .85rem; color: color-mix(in srgb, var(--bk-plate-ink) 82%, transparent); }
+.the-bestiary .bk-plate .bk-drops i { border-color: var(--bk-plate-trim); } .the-bestiary .bk-plate .bk-drops i.on { background: var(--bk-plate-trim); }
+.the-bestiary .bk-plate .bk-deeds { display: block; margin-top: 2px; }
+.the-bestiary .bk-plate .bk-deeds > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.the-bestiary .bk-plate .bk-marks { color: var(--bk-plate-ink); }
+.the-bestiary .bk-plate .bk-deeds p { color: color-mix(in srgb, var(--bk-plate-ink) 86%, transparent); }
+.the-bestiary .bk-plate .bk-escaped { color: var(--bk-plate-trim); border: 1px solid var(--bk-plate-trim); transform: none; font-size: .8rem; padding: 1px 6px 0; }
+/* the SLAIN mark hangs under the plate, on the paper */
+.the-bestiary .bk-plate .bk-slain { position: absolute; right: 30px; top: calc(100% + 8px); }
+.the-bestiary .bk-head:has(.bk-slain) .bk-meta { padding-right: 128px; min-height: 58px; }
+.the-bestiary.bk-style-ledger .bk-head:has(.bk-slain) .bk-meta { padding-right: 76px; min-height: 66px; }
+.the-bestiary .bk-head .bk-alias-row { margin-top: 8px; }
+.the-bestiary .bk-head .bk-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; margin-top: 12px; font-size: .95rem; line-height: 1.25; color: var(--bk-ink); align-content: start; }
+.the-bestiary .bk-head .bk-meta > span { display: block; min-width: 0; }
+.the-bestiary .bk-head .bk-meta b { display: block; font-size: .85rem; letter-spacing: .08em; color: var(--bk-muted); }
+.the-bestiary .bk-head .bk-meta .bk-want { grid-column: 1 / -1; } .the-bestiary .bk-head .bk-meta .bk-want b { display: inline; margin-right: 4px; color: var(--bk-accent); }
+.the-bestiary .bk-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 8px; }
+.the-bestiary .bk-foot:empty { display: none; }
+.the-bestiary .bk-foot .bk-seenby { text-align: left; }
+.the-bestiary .bk-foot .bk-trophy { margin: 0; }
+.the-bestiary .bk-foot .bk-shot-tools { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+
+/* the three panels */
+.the-bestiary .bk-trip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; counter-reset: bkband; }
+.the-bestiary .bk-sec.folk, .the-bestiary .bk-lore.folk { --bk-c: var(--bk-folk); } .the-bestiary .bk-sec.hunters, .the-bestiary .bk-lore.hunters { --bk-c: var(--bk-hunters); } .the-bestiary .bk-sec.few, .the-bestiary .bk-lore.few { --bk-c: var(--bk-few); }
+.the-bestiary .bk-trip .bk-sec { display: flex; flex-direction: column; align-items: stretch; gap: 8px; counter-increment: bkband; min-height: 150px; padding: 12px 10px 10px; border: 1px solid color-mix(in srgb, var(--bk-ink) 45%, transparent); border-radius: 72px 72px 0 0 / 30px 30px 0 0; background: color-mix(in srgb, #fff 22%, transparent); }
+.the-bestiary.bk-night .bk-trip .bk-sec { background: rgba(255,255,255,.04); }
+.the-bestiary .bk-trip .bk-lab { display: grid; justify-items: center; gap: 4px; }
+.the-bestiary .bk-seal { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--bk-c, var(--bk-accent)); color: #fff; font-family: var(--bk-display); font-style: normal; font-size: .85rem; line-height: 1; box-shadow: inset 0 0 0 2px rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.4); }
+.the-bestiary .bk-trip .bk-seal::before { content: counter(bkband, upper-roman); }
+.the-bestiary .bk-trip .bk-sec .bk-lab .bk-band { display: block; text-align: center; padding: 0; border: 0; border-radius: 0; background: none; filter: none; transform: none; text-shadow: none; color: var(--bk-c); font-family: var(--bk-display); font-variant: small-caps; font-weight: 600; text-transform: none; font-size: 1.1rem; letter-spacing: .06em; line-height: 1.1; }
+.the-bestiary.bk-style-folio .bk-trip .bk-sec .bk-lab .bk-band { font-variant: normal; font-weight: 400; text-transform: uppercase; font-size: .8rem; letter-spacing: .1em; }
+.the-bestiary .bk-trip .bk-body ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.the-bestiary .bk-trip .bk-body li, .the-bestiary .bk-trip .bk-body p { font-size: .95rem; line-height: 1.3; }
+.the-bestiary .bk-by { margin-top: auto; display: grid; gap: 2px; }
+.the-bestiary .bk-by small { font-size: .85rem; font-style: italic; line-height: 1.2; color: var(--bk-muted); }
+.the-bestiary .bk-by .bk-sig { justify-items: start; margin-top: 2px; } .the-bestiary .bk-by .bk-sig-name { font-size: 1.25rem; } .the-bestiary .bk-by .bk-flourish { width: 100%; max-width: 110px; }
+.the-bestiary .bk-trip .bk-sec.lock { text-align: center; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bk-ink) 18%, transparent) 0 1px, transparent 1px 6px); }
+.the-bestiary .bk-trip .bk-sec.lock .bk-seal { background: none; box-shadow: none; border: 1px solid var(--bk-muted); color: var(--bk-muted); }
+.the-bestiary .bk-trip .bk-sec.lock .bk-lab .bk-band { color: var(--bk-muted); }
+.the-bestiary .bk-trip .bk-sec.lock .bk-body { margin-block: auto; }
+.the-bestiary .bk-trip .bk-sec.lock .bk-body p { color: var(--bk-dim); }
+@container (max-width: 380px) { .the-bestiary .bk-trip { grid-template-columns: minmax(0, 1fr); } }
+/* what the lore tells, under the panels, each under its band's seal */
+.the-bestiary .bk-main > .bk-lore { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; margin: 0; padding: 0; border: 0; }
+.the-bestiary .bk-main > .bk-lore .bk-seal { width: 22px; height: 22px; font-size: .75rem; margin-top: 2px; }
+.the-bestiary .bk-lore.folk .bk-seal::before { content: "I"; } .the-bestiary .bk-lore.hunters .bk-seal::before { content: "II"; } .the-bestiary .bk-lore.few .bk-seal::before { content: "III"; }
+.the-bestiary .bk-main > .bk-lore small { color: var(--bk-c); }
+
+/* the index: a coloured initial on the heading, kinds named between rules, arched portraits and diamonds in the book's own look */
+.the-bestiary:not(.bk-style-folio) .bk-idx h3::first-letter { color: var(--bk-few); font-size: 1.45em; }
+.the-bestiary .bk-group { display: flex; align-items: center; gap: 10px; color: var(--bk-accent); }
+.the-bestiary .bk-group::before, .the-bestiary .bk-group::after { content: ""; flex: 1; height: 1px; background: var(--bk-rule); }
+.the-bestiary .bk-group[hidden] { display: none; }
+.the-bestiary:not([class*="bk-style-"]) .bk-port { width: 32px; height: 38px; border: 1px solid color-mix(in srgb, var(--bk-ink) 55%, transparent); border-radius: 17px 17px 0 0; box-shadow: none; }
+.the-bestiary:not([class*="bk-style-"]) .bk-dots { gap: 6px; padding-right: 2px; }
+.the-bestiary:not([class*="bk-style-"]) .bk-dots i { border-radius: 0; border-width: 1px; transform: rotate(45deg) scale(.9); }
+
+/* the plate's motion: a seal is pressed and its panel rises when a band opens; on a first look the portrait
+   develops from a grey print and the cord runs out along the foot */
+@keyframes bkSealPress { 0% { transform: scale(1.6); opacity: 0; } 60% { transform: scale(.94); opacity: 1; } }
+@keyframes bkPanelRise { from { transform: translateY(10px); opacity: 0; } }
+@keyframes bkDevelop { 0% { filter: grayscale(1) contrast(1.5) brightness(1.15); opacity: .2; } 60% { filter: grayscale(1) contrast(1.2); opacity: 1; } }
+@keyframes bkCord { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.the-bestiary .bk-trip .bk-sec[data-fx="band"] { animation: bkPanelRise .4s ease-out both; }
+.the-bestiary .bk-trip .bk-sec[data-fx="band"] .bk-band { animation: bkFade .3s .25s both; }
+.the-bestiary [data-fx="band"] .bk-seal { animation: bkSealPress .42s .15s cubic-bezier(.3,.05,.3,1) both; }
+.the-bestiary [data-fx="band"] .bk-by small { animation: bkFade .3s .25s both; }
+.the-bestiary .bk-head:has(.bk-pen-on) .bk-shot img { animation: bkDevelop 1.4s linear both; }
+.the-bestiary .bk-head:has(.bk-pen-on) .bk-plate::after { animation: bkCord 1.1s .2s cubic-bezier(.3,.05,.3,1) both; }
+@media (prefers-reduced-motion: reduce) { .the-bestiary .bk-head:has(.bk-pen-on) .bk-shot img, .the-bestiary .bk-head:has(.bk-pen-on) .bk-plate::after { animation: none; } }
+
+/* 0.33.0: Struck as small arches that fill (the owner's pick B). One arch for each kind of harm, in the order nothing,
+   little, as usual, deep, filling with blood red the deeper it bites; it echoes the three band panels above it. */
+.the-bestiary .bk-struck-sec { display: block; }
+.the-bestiary .bk-struck-sec .bk-lab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 6px; }
+.the-bestiary .bk-struck-sec .bk-lab .bk-band.struck { padding: 0; border: 0; border-radius: 0; background: none; filter: none; transform: none; text-shadow: none; font-family: var(--bk-display); font-variant: small-caps; font-weight: 600; text-transform: none; font-size: 1.1rem; letter-spacing: .06em; line-height: 1.1; color: var(--bk-muted); }
+.the-bestiary.bk-style-folio .bk-struck-sec .bk-lab .bk-band.struck { font-variant: normal; font-weight: 400; text-transform: uppercase; font-size: .8rem; letter-spacing: .1em; }
+.the-bestiary .bk-struck { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.the-bestiary .bk-struck .bk-chip { --bk-lv: 58%; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 0; height: 74px; padding: 0 4px 5px; border: 1px solid color-mix(in srgb, var(--bk-ink) 50%, transparent); border-radius: 40px 40px 0 0 / 22px 22px 0 0; background: color-mix(in srgb, #fff 22%, transparent); text-align: center; }
+.the-bestiary.bk-night .bk-struck .bk-chip { background: rgba(255,255,255,.04); }
+.the-bestiary .bk-struck .bk-chip::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--bk-lv); background: color-mix(in srgb, var(--bk-blood, #8b1a12) 30%, transparent); }
+.the-bestiary .bk-struck .bk-chip.nothing { --bk-lv: 0%; order: 1; } .the-bestiary .bk-struck .bk-chip.little { --bk-lv: 28%; order: 2; } .the-bestiary .bk-struck .bk-chip.usual { --bk-lv: 58%; order: 3; } .the-bestiary .bk-struck .bk-chip.deep { --bk-lv: 100%; order: 4; }
+.the-bestiary .bk-struck .bk-chip b, .the-bestiary .bk-struck .bk-chip i { position: relative; line-height: 1.15; }
+.the-bestiary .bk-struck .bk-chip.nothing b { text-decoration: none; }
+.the-bestiary .bk-struck .bk-chip.deep { border-color: color-mix(in srgb, var(--bk-ink) 50%, transparent); } .the-bestiary .bk-struck .bk-chip.deep i { color: var(--bk-dim); }
+
+/* 0.35.0: the Tally and Our notes in the plate's language (the owner's pick B). Each hero stands as a small arched panel with
+   their tally strokes and counts, the way the three bands stand on a creature's page; press one to narrow the log to them. Our
+   notes become slips laid out side by side under each creature's name. */
+.the-bestiary .bk-heroes { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.the-bestiary .bk-hero { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px 8px; text-align: center; cursor: pointer; border: 1px solid color-mix(in srgb, var(--bk-ink) 45%, transparent); border-radius: 48px 48px 0 0 / 24px 24px 0 0; background: color-mix(in srgb, #fff 22%, transparent); min-width: 0; }
+.the-bestiary.bk-night .bk-hero { background: rgba(255,255,255,.04); }
+.the-bestiary .bk-hero:hover { border-color: var(--bk-ink); }
+.the-bestiary .bk-hero.on { border-color: var(--bk-accent); box-shadow: inset 0 -3px 0 var(--bk-accent); }
+.the-bestiary .bk-hero:focus-visible { outline: 2px solid var(--bk-accent); outline-offset: 2px; }
+.the-bestiary .bk-hero .bk-face { width: 34px; height: 40px; margin: 0; border-radius: 17px 17px 0 0; }
+.the-bestiary .bk-hero-name { font-family: var(--bk-display); font-weight: 600; font-size: 1.1rem; line-height: 1.1; overflow-wrap: anywhere; }
+.the-bestiary .bk-hero-strokes .bk-marks { justify-content: center; }
+.the-bestiary .bk-hero-strokes .bk-marks svg { height: 16px; }
+.the-bestiary .bk-hero-counts { font-size: .9rem; font-style: italic; color: var(--bk-dim); line-height: 1.2; }
+.the-bestiary .bk-hero-counts:empty { display: none; }
+.the-bestiary .bk-hero-counts .bk-num { font-style: normal; font-variant-numeric: tabular-nums; color: var(--bk-ink); }
+.the-bestiary .bk-hero-marks { font-size: .8rem; font-style: italic; line-height: 1.2; color: var(--bk-muted); }
+/* our notes as slips */
+.the-bestiary .bk-note-rows { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.the-bestiary .bk-note-rows .bk-q { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; padding: 7px 9px 8px; border: 1px solid color-mix(in srgb, var(--bk-ink) 25%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--bk-ink) 25%, transparent); background: color-mix(in srgb, #fff 32%, transparent); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.the-bestiary.bk-night .bk-note-rows .bk-q { background: rgba(255,255,255,.05); }
+.the-bestiary .bk-note-rows .bk-q .bk-stamp { justify-self: end; }
+.the-bestiary .bk-note-rows .bk-hand { font-size: 1.15rem; line-height: 1.15; }
+
+/* 0.38.0: bounties from a token: the form, and a hidden one on the page */
+.bk-bounty-form { display: grid; gap: 6px; }
+.bk-bounty-form .bk-bounty-who { margin: 0 0 4px; } .bk-bounty-form .bk-bounty-who span { opacity: .7; font-style: italic; }
+.bk-bounty-form .form-fields span { white-space: nowrap; opacity: .8; }
+.the-bestiary .bk-want-hidden { opacity: .75; } .the-bestiary .bk-want-hidden em { font-size: .85em; }
+
+/* ---- Paper under the plate (2026-11-17): Bestiary's own windows, the welcome and every dialog, in the look it shares with
+   Lorekeeper and Angel's Emporium. A dark title plate with a trim line, everything under it on paper, in Foundry's light and
+   dark settings alike. The book's pages and its looks are not touched. The table colour comes from the Table colour setting:
+   scripts/paper.js writes --bk-table-* on the page root; Sea is the fallback. Sizes: 12.8, 16, 20, 25 (31 on a title page). */
+.application.bk-paper {
+  --bkw-cover: var(--bk-table-cover, #121b2c); --bkw-plate: var(--bk-table-plate, #1c2a45); --bkw-trim: var(--bk-table-trim, #d3ae5e); --bkw-rubric: var(--bk-table-rubric, #8f2f24);
+  --bkw-paper: #efe5cf; --bkw-light: #f6efdd; --bkw-field: #e6dabf; --bkw-ink: #2b2215; --bkw-dim: #5f4c32; --bkw-rule: #a8977a; --bkw-on-plate: #f3ecd8;
+  --bkw-folk: #3f5a2a; --bkw-hunters: #7a5a1a; --bkw-few: #8a2a1a;
+  --bkw-display: "IM Fell English SC", Georgia, serif; --bkw-read: "EB Garamond", Georgia, serif;
+  --bkw-t1: 12.8px; --bkw-t2: 16px; --bkw-t3: 20px; --bkw-t4: 25px; --bkw-t5: 31px;
+  /* Foundry's own form colours, pointed at the paper so its controls agree in either theme. */
+  --background: var(--bkw-paper); --color-text-primary: var(--bkw-ink); --color-text-secondary: var(--bkw-dim); --color-form-label: var(--bkw-ink); --color-form-hint: var(--bkw-dim);
+  --input-background-color: var(--bkw-field); --input-text-color: var(--bkw-ink); --input-border-color: var(--bkw-rule); --input-placeholder-color: var(--bkw-dim);
+  background: var(--bkw-paper); color: var(--bkw-ink); border: 1px solid rgba(243, 236, 216, .16); border-radius: 6px; box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+  font-family: var(--bkw-read); font-size: var(--bkw-t2); line-height: 1.45;
+}
+/* The plate: the module's name, a short word for the window at its right, the close button in the plate's own ink. */
+.application.bk-paper > .window-header { background: var(--bkw-plate); border-bottom: 2px solid var(--bkw-trim); border-radius: 5px 5px 0 0; padding: 12px 12px 12px 18px; gap: 12px; height: auto; min-height: 0; align-items: center; color: var(--bkw-on-plate); }
+.application.bk-paper > .window-header .window-icon { display: none; }
+.application.bk-paper > .window-header .window-title { flex: 1; margin: 0; font-family: var(--bkw-display); font-weight: 400; font-size: var(--bkw-t4); line-height: 1.15; letter-spacing: .04em; color: var(--bkw-on-plate); text-shadow: none; }
+.application.bk-paper .bk-plate-word { flex: none; font-family: var(--bkw-display); font-size: var(--bkw-t1); letter-spacing: .08em; color: var(--bkw-trim); white-space: nowrap; }
+.application.bk-paper > .window-header .header-control { flex: none; width: 32px; height: 32px; color: var(--bkw-on-plate); background: none; border: 0; box-shadow: none; font-size: var(--bkw-t2); }
+.application.bk-paper > .window-header .header-control:hover { color: var(--bkw-trim); }
+.application.bk-paper > .window-header :focus-visible { outline: 2px solid var(--bkw-trim); outline-offset: 2px; box-shadow: none; }
+/* The paper. */
+.application.bk-paper > .window-content { background: var(--bkw-paper); color: var(--bkw-ink); padding: 16px 20px 18px; border-radius: 0 0 5px 5px; }
+.application.bk-paper .window-content :focus-visible { outline: 2px solid var(--bkw-rubric); outline-offset: 2px; box-shadow: none; }
+.application.bk-paper .dialog-content { gap: 0; }
+.application.bk-paper .dialog-content > p { margin: 0 0 6px; font-size: var(--bkw-t2); color: var(--bkw-ink); }
+.application.bk-paper .bk-paper-head { margin: 0 0 4px; border: 0; font-family: var(--bkw-display); font-weight: 400; font-size: var(--bkw-t1); letter-spacing: .1em; color: var(--bkw-rubric); }
+/* Rows: the name at 20, one line of explanation under it, parted by a dotted rule. */
+.application.bk-paper .form-group { margin: 0; padding: 8px 0; border-bottom: 1px dotted var(--bkw-rule); align-items: center; }
+.application.bk-paper .form-group > label { font-family: var(--bkw-read); font-size: var(--bkw-t3); font-weight: 600; line-height: 1.2; color: var(--bkw-ink); }
+.application.bk-paper .form-group .hint, .application.bk-paper .form-group p.hint { flex-basis: 100%; margin: 2px 0 0; font-size: var(--bkw-t2); font-style: italic; line-height: 1.3; color: var(--bkw-dim); }
+.application.bk-paper .form-fields > span { font-size: var(--bkw-t2); color: var(--bkw-dim); }
+/* Fields: 44 tall on a darker paper. */
+.application.bk-paper input[type="text"], .application.bk-paper input[type="number"], .application.bk-paper input[type="search"], .application.bk-paper select, .application.bk-paper textarea {
+  height: 44px; padding: 0 10px; background: var(--bkw-field); border: 1px solid var(--bkw-rule); border-radius: 3px; color: var(--bkw-ink); font-family: var(--bkw-read); font-size: var(--bkw-t2); box-shadow: none; }
+.application.bk-paper textarea { height: auto; padding: 8px 10px; }
+.application.bk-paper ::placeholder { color: var(--bkw-dim); opacity: 1; }
+.application.bk-paper option, .application.bk-paper optgroup { background: var(--bkw-field); color: var(--bkw-ink); }
+/* The ink tick box: 24 square, the tick drawn in the rubric, a reach of 46. */
+.application.bk-paper input[type="checkbox"] { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 24px; height: 24px; margin: 10px; padding: 0; border: 1.5px solid var(--bkw-ink); border-radius: 2px; background: var(--bkw-light); cursor: pointer; }
+.application.bk-paper input[type="checkbox"]::before { content: ""; position: absolute; inset: -11px; border: 0; background: none; }
+.application.bk-paper input[type="checkbox"]::after { content: ""; position: absolute; left: 7px; top: 2px; width: 6px; height: 12px; border: solid var(--bkw-rubric); border-width: 0 2.6px 2.6px 0; transform: rotate(45deg); opacity: 0; background: none; }
+.application.bk-paper input[type="checkbox"]:checked::after { opacity: 1; }
+/* Buttons: one main action on the plate's colour; the others outlined in ink; a link in italic. */
+.application.bk-paper .form-footer { padding-top: 14px; gap: 10px; border: 0; }
+.application.bk-paper button:not(.header-control):not(.bk-link) { min-height: 44px; padding: 0 18px; background: none; border: 1px solid var(--bkw-ink); border-radius: 3px; box-shadow: none; color: var(--bkw-ink); font-family: var(--bkw-display); font-size: var(--bkw-t2); letter-spacing: .06em; }
+.application.bk-paper button:not(.header-control):not(.bk-link):hover { background: var(--bkw-field); }
+.application.bk-paper button.bk-main:not(.header-control):not(.bk-link) { background: var(--bkw-plate); border-color: var(--bkw-trim); color: var(--bkw-on-plate); }
+.application.bk-paper button.bk-main:not(.header-control):not(.bk-link):hover { background: var(--bkw-plate); filter: brightness(1.2); }
+.application.bk-paper button.bk-link { width: auto; min-height: 44px; padding: 0 4px; background: none; border: 0; box-shadow: none; font-family: var(--bkw-read); font-style: italic; font-size: var(--bkw-t2); color: var(--bkw-ink); text-decoration: underline; text-underline-offset: 3px; }
+.application.bk-paper button.bk-link:hover { color: var(--bkw-dim); }
+.application.bk-paper button i { color: inherit; }
+/* The bounty form: the creature named at the head. */
+.application.bk-paper .bk-bounty-form { gap: 0; }
+.application.bk-paper .bk-bounty-form .bk-bounty-who { margin: 0 0 2px; padding-bottom: 8px; border-bottom: 1px dotted var(--bkw-rule); display: flex; flex-direction: column; gap: 1px; }
+.application.bk-paper .bk-bounty-form .bk-bounty-who b { font-size: var(--bkw-t3); font-weight: 600; }
+.application.bk-paper .bk-bounty-form .bk-bounty-who span { font-size: var(--bkw-t2); font-style: italic; color: var(--bkw-dim); opacity: 1; }
+.application.bk-paper .bk-bounty-form .form-fields span { opacity: 1; }
+/* The entry standard: a document on paper. */
+.application.bk-paper.bk-standard .bk-standard-body h2 { margin: 6px 0 6px; border: 0; font-family: var(--bkw-display); font-weight: 400; font-size: var(--bkw-t4); color: var(--bkw-rubric); }
+.application.bk-paper.bk-standard .bk-standard-body h3 { margin: 14px 0 4px; border: 0; font-family: var(--bkw-display); font-weight: 400; font-size: var(--bkw-t3); color: var(--bkw-rubric); }
+.application.bk-paper.bk-standard .bk-standard-body h4 { margin: 12px 0 2px; border: 0; font-family: var(--bkw-display); font-weight: 400; font-size: var(--bkw-t1); letter-spacing: .1em; color: var(--bkw-rubric); }
+.application.bk-paper.bk-standard .bk-standard-body p, .application.bk-paper.bk-standard .bk-standard-body li { font-size: var(--bkw-t2); }
+.application.bk-paper.bk-standard .bk-standard-body pre, .application.bk-paper.bk-standard .bk-standard-body code { background: var(--bkw-field); color: var(--bkw-ink); border: 1px solid var(--bkw-rule); border-radius: 3px; font-size: var(--bkw-t1); }
+.application.bk-paper.bk-standard .bk-standard-body code { padding: 0 3px; }
+.application.bk-paper.bk-standard .bk-standard-body table { font-size: var(--bkw-t2); }
+.application.bk-paper.bk-standard .bk-standard-body th { font-family: var(--bkw-display); font-weight: 400; font-size: var(--bkw-t1); letter-spacing: .1em; color: var(--bkw-rubric); }
+.application.bk-paper.bk-standard .bk-standard-body th, .application.bk-paper.bk-standard .bk-standard-body td { border-bottom: 1px dotted var(--bkw-rule); }
+/* The welcome: a title page, then the three seals, the book and the settings. */
+.application.bk-welcome > .window-content { padding: 26px 26px 22px; }
+.bk-welcome .bk-titlepage { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.bk-welcome .bk-tp-head { margin: 0; border: 0; font-family: var(--bkw-display); font-weight: 400; font-size: var(--bkw-t5); line-height: 1.1; color: var(--bkw-rubric); }
+.bk-welcome .bk-tp-rule { width: 120px; border-top: 3px double var(--bkw-rubric); }
+.bk-welcome .bk-tp-lead { margin: 0; font-size: var(--bkw-t2); line-height: 1.45; }
+.bk-welcome .bk-tp-bands { list-style: none; width: 100%; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.bk-welcome .bk-tp-band { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 14px; align-items: start; margin: 0; }
+.bk-welcome .bk-tp-text { display: flex; flex-direction: column; gap: 1px; }
+.bk-welcome .bk-tp-text strong { font-size: var(--bkw-t3); font-weight: 600; line-height: 1.2; }
+.bk-welcome .bk-tp-text span { font-size: var(--bkw-t2); font-style: italic; line-height: 1.35; color: var(--bkw-dim); }
+.bk-welcome .bk-tp-note { width: 100%; margin: 2px 0 0; padding-top: 10px; border-top: 1px dotted var(--bkw-rule); font-size: var(--bkw-t2); line-height: 1.35; color: var(--bkw-dim); }
+.bk-welcome .bk-tp-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 4px; }
+.application.bk-welcome .bk-tp-actions button.bk-main { padding: 0 24px; }
+/* The knowledge seals: an arch holding I, II, III, the same sign in every module. */
+.application.bk-paper .bk-arch { width: 34px; height: 40px; border-radius: 17px 17px 2px 2px; display: flex; align-items: center; justify-content: center; color: var(--bkw-on-plate); font-family: var(--bkw-display); font-size: var(--bkw-t2); line-height: 1; }
+.application.bk-paper .bk-arch.folk { background: var(--bkw-folk); }
+.application.bk-paper .bk-arch.hunters { background: var(--bkw-hunters); }
+.application.bk-paper .bk-arch.few { background: var(--bkw-few); }
+@media (prefers-reduced-motion: reduce) { .application.bk-paper button { transition: none; } }
+
+/* ---- Buttons keep their own ink (0.43.0) ----
+ * A skin can colour every window button from --button-text-color with a stronger selector than ours (Set Dresser's
+ * window text colour did, found live in the dark theme). So every button the book draws carries its own ink in that
+ * variable as well: the ink of the paper it sits on, in either theme and in any look. */
+.the-bestiary .bk-pagelink { --button-text-color: var(--bk-muted); }
+.the-bestiary .bk-pagelink:hover, .the-bestiary .bk-pagelink.on { --button-text-color: var(--bk-ink); }
+.the-bestiary .bk-icon { --button-text-color: var(--bk-muted); }
+.the-bestiary .bk-icon:hover { --button-text-color: var(--bk-ink); }
+.the-bestiary .bk-small { --button-text-color: var(--bk-faint); }
+.the-bestiary .bk-small:hover { --button-text-color: var(--bk-ink); }
+.the-bestiary .bk-small.danger:hover { --button-text-color: var(--bk-few); }
+.the-bestiary .bk-link { --button-text-color: var(--bk-ink); }
+.the-bestiary .bk-note-group .bk-link { --button-text-color: var(--bk-title, var(--bk-ink)); }
+.the-bestiary .bk-tiny { --button-text-color: var(--bk-faint); }
+.the-bestiary .bk-tiny:hover { --button-text-color: var(--bk-ink); }
+.the-bestiary .bk-mini-btn { --button-text-color: var(--bk-dim); }
+.the-bestiary .bk-mini-btn.on { --button-text-color: var(--bk-ink); }
+.the-bestiary .bk-chips .bk-chip { --button-text-color: var(--bk-ink); }
+.the-bestiary .bk-chips .bk-chip.on { --button-text-color: #f6efdd; }
+.chat-message .bk-card button.bk-card-open { --button-text-color: var(--bk-faint); }
+.application.bk-paper button:not(.header-control) { --button-text-color: var(--bkw-ink); }
+.application.bk-paper button.bk-main:not(.header-control):not(.bk-link) { --button-text-color: var(--bkw-on-plate); }
+.application.bk-paper button.bk-link:hover { --button-text-color: var(--bkw-dim); }
+
+/* ---- The codex (the owner's pick B1, Plate and Page; the Nordic flair N3, Runestone) ----
+ * The book as real pages: a creature to a spread, its plate on the left page, everything the party knows on the right in one
+ * column, carried over the leaf when it runs long. Page numbers and the next creature's name at the foot. Only print on the
+ * paper: the turns, the search, the chips, the contents and the open page's tools are in the strip under the book, which
+ * wears the table colour (Paper under the plate), and in the drawer it opens. The looks dress it: the Hunters' Log (carved)
+ * with runes, knots, wood and a serpent band; the Ledger (ledger) with a double red margin line, a big red first letter and
+ * an oval portrait; the folio and the book's own plain. Sizes on the page: 13.5, 15.5, 19, 31 (a page title). */
+.the-bestiary .bk.bk-cx { display: flex; flex-direction: column; gap: 10px; }
+.the-bestiary .bk-cx .bk-book { flex: 1 1 auto; height: auto; min-height: 0; }
+.the-bestiary .bk-cx { --bk-rub: var(--bk-title, var(--bk-accent)); --bk-p-top: 44px; --bk-p-bottom: 46px; --bk-p-side: 42px; --bk-runic: "Noto Sans Runic", "Segoe UI Historic", sans-serif; }
+.the-bestiary .bk-cx .bk-page { container-type: size; font-size: 15.5px; line-height: 1.5; }
+/* the page's text: one column, left aligned, no hyphens */
+.the-bestiary .bk-cx .bk-p-text, .the-bestiary .bk-cx .bk-p-flow, .the-bestiary .bk-cx .bk-p-fixed { position: absolute; top: var(--bk-p-top); left: var(--bk-p-side); right: var(--bk-p-side); bottom: var(--bk-p-bottom); z-index: 1; min-width: 0; text-align: left; hyphens: manual; overflow-wrap: break-word; }
+/* The column clips at the page's foot, so it reaches 16px further left than its text (same text width as the
+ * measuring copy): a seal's ring, which grows to 2.4 times the seal at the column's left edge, is not cut off. */
+.the-bestiary .bk-cx .bk-p-text { overflow: hidden; left: calc(var(--bk-p-side) - 16px); padding-left: 16px; }
+.the-bestiary .bk-cx .bk-p-text.bk-p-off { visibility: hidden; }
+.the-bestiary .bk-cx .bk-p-flow { bottom: auto; visibility: hidden; pointer-events: none; }
+.the-bestiary .bk-cx .bk-p-text > :first-child, .the-bestiary .bk-cx .bk-p-flow > :first-child { margin-top: 0; }
+.the-bestiary .bk-cx :is(.bk-p-text, .bk-p-flow, .bk-p-fixed) p { margin: 0; }
+/* the foot: the folio at the outer corner, the turn beside it; the outer corner itself turns the page */
+.the-bestiary .bk-cx .bk-p-foot { position: absolute; bottom: 12px; left: var(--bk-p-side); right: var(--bk-p-side); z-index: 3; display: flex; align-items: baseline; gap: 14px; font-size: 13.5px; color: var(--bk-dim); }
+.the-bestiary .bk-cx .bk-right .bk-p-foot { flex-direction: row-reverse; }
+.the-bestiary .bk-cx .bk-p-folio { font-family: var(--bk-display); font-size: 14px; font-variant-numeric: oldstyle-nums; color: var(--bk-dim); }
+.the-bestiary .bk-cx .bk-p-turn { all: unset; cursor: pointer; font-family: var(--bk-print); font-style: italic; font-size: 13.5px; color: var(--bk-dim); --button-text-color: var(--bk-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%; }
+.the-bestiary .bk-cx .bk-p-turn:hover { color: var(--bk-ink); --button-text-color: var(--bk-ink); text-decoration: underline; text-underline-offset: 3px; }
+.the-bestiary .bk-cx .bk-p-turn:focus-visible { outline: 2px solid var(--bk-rub); outline-offset: 2px; }
+.the-bestiary .bk-cx .bk-p-turn.on:not(.bk-right .bk-p-turn) { margin-left: auto; }
+.the-bestiary .bk-cx .bk-p-corner { all: unset; position: absolute; bottom: 0; width: 46px; height: 46px; z-index: 4; cursor: pointer; }
+.the-bestiary .bk-cx .bk-p-corner.back { left: 0; } .the-bestiary .bk-cx .bk-p-corner.on { right: 0; }
+.the-bestiary .bk-cx .bk-p-corner::after { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .18s; }
+.the-bestiary .bk-cx .bk-p-corner.on::after { background: linear-gradient(315deg, rgba(0,0,0,.18) 0, rgba(0,0,0,.08) 30%, transparent 52%); }
+.the-bestiary .bk-cx .bk-p-corner.back::after { background: linear-gradient(45deg, rgba(0,0,0,.18) 0, rgba(0,0,0,.08) 30%, transparent 52%); }
+.the-bestiary .bk-cx .bk-p-corner:is(:hover, :focus-visible)::after { opacity: 1; }
+.the-bestiary .bk-cx .bk-p-corner:focus-visible { outline: 2px solid var(--bk-rub); outline-offset: -4px; }
+/* the furniture each look may carry; off unless a look turns it on */
+.the-bestiary .bk-cx .bk-p-runes, .the-bestiary .bk-cx .bk-p-knot, .the-bestiary .bk-cx .bk-p-margin { display: none; }
+.the-bestiary .bk-cx .bk-p-serpent { display: none; }
+.the-bestiary .bk-cx :is(.bk-p-bones, .bk-p-hand, .bk-p-frame, .bk-p-runhead, .bk-p-plateno, .bk-p-from) { display: none; }
+.the-bestiary .bk-cx .bk-p-split svg { display: none; }
+.the-bestiary .bk-cx .bk-stick { display: none; }
+
+/* type */
+.the-bestiary .bk-cx .bk-p-title, .the-bestiary .bk-cx .bk-p-name { margin: 0; font-family: var(--bk-display); font-weight: 400; font-size: 31px; line-height: 1.05; color: var(--bk-rub); text-wrap: balance; }
+.the-bestiary .bk-cx .bk-p-name { position: relative; }
+.the-bestiary .bk-cx .bk-p-sub, .the-bestiary .bk-cx .bk-p-kind, .the-bestiary .bk-cx .bk-p-alias { margin: 2px 0 0; font-style: italic; color: var(--bk-dim); }
+.the-bestiary .bk-cx .bk-p-flags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; margin: 2px 0 0; }
+.the-bestiary .bk-cx .bk-p-flags .bk-flag { font-size: 13.5px; }
+.the-bestiary .bk-cx .bk-p-empty, .the-bestiary .bk-cx .bk-p-yet { color: var(--bk-dim); font-style: italic; }
+.the-bestiary .bk-cx .bk-p-open { margin: 0 0 4px; }
+.the-bestiary .bk-cx .bk-p-open::first-letter { float: left; font-family: var(--bk-display); font-size: 3.2em; line-height: .8; margin: 5px 7px 0 0; color: var(--bk-rub); }
+.the-bestiary .bk-cx .bk-p-tale { font-style: italic; margin-top: 4px; }
+.the-bestiary .bk-cx .bk-shape-seal { margin: 6px 0 0; }
+.the-bestiary .bk-cx .bk-p-rubric { display: flex; align-items: center; gap: 8px; margin: 12px 0 3px; font-family: var(--bk-display); font-size: 16px; line-height: 1.25; color: var(--bk-rub); }
+.the-bestiary .bk-cx .bk-p-rubric.lock { color: var(--bk-dim); }
+.the-bestiary .bk-cx .bk-p-rubric small { font-family: var(--bk-print); font-style: italic; font-size: 13.5px; color: var(--bk-dim); }
+.the-bestiary .bk-cx .bk-p-lore { font-style: italic; }
+/* 0.57.4: where lore came from, and who showed each blow, in the same quiet hand as a band's signature. */
+.the-bestiary .bk-cx :is(.bk-p-lorefrom, .bk-p-struckby) { margin: 1px 0 0; }
+.the-bestiary .bk-cx :is(.bk-p-lorefrom, .bk-p-struckby) small { font-size: 13.5px; font-style: italic; color: var(--bk-dim); }
+.the-bestiary .bk-cx .bk-p-by { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: 1px; }
+.the-bestiary .bk-cx .bk-p-by small { font-size: 13.5px; font-style: italic; color: var(--bk-dim); }
+.the-bestiary .bk-cx .bk-p-by .bk-sig { display: inline-grid; justify-items: start; margin: 0; }
+.the-bestiary .bk-cx .bk-p-by .bk-sig-name { font-size: 19px; }
+.the-bestiary .bk-cx .bk-p-by .bk-flourish { width: 80px; height: 9px; }
+/* the three seals: an arch holding I, II, III, the same sign in every module */
+.the-bestiary .bk-cx .bk-p-seal { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 24px; border-radius: 10px 10px 2px 2px; color: #f3ecd8; font-family: "IM Fell English SC", Georgia, serif; font-style: normal; font-size: 11.5px; line-height: 1; box-sizing: border-box; }
+.the-bestiary .bk-cx .bk-p-seal.folk { background: var(--bk-folk); } .the-bestiary .bk-cx .bk-p-seal.hunters { background: var(--bk-hunters); } .the-bestiary .bk-cx .bk-p-seal.few { background: var(--bk-few); }
+.the-bestiary .bk-cx .bk-p-seal.off { background: none; box-shadow: inset 0 0 0 1px var(--bk-dim); color: var(--bk-dim); }
+.the-bestiary.bk-night .bk-cx .bk-p-seal:not(.off) { color: #1d1a17; }
+/* the party's notes in their own hand, the GM's stamp beside */
+.the-bestiary .bk-cx .bk-p-split { display: flex; justify-content: center; margin: 12px 0 2px; }
+.the-bestiary .bk-cx .bk-p-split::before { content: ""; width: 38%; border-top: 1px solid var(--bk-dim); opacity: .45; margin: 8px 0 4px; }
+.the-bestiary .bk-cx .bk-p-note { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; margin-top: 6px; }
+.the-bestiary .bk-cx .bk-p-note .bk-hand { font-size: 19px; line-height: 1.12; }
+.the-bestiary .bk-cx .bk-p-note .bk-hand small { display: inline; margin-left: 4px; font-size: 13.5px; }
+.the-bestiary .bk-cx .bk-p-note .bk-hand s { text-decoration-color: var(--bk-rub); text-decoration-thickness: 1.5px; }
+.the-bestiary .bk-cx .bk-p-note .bk-stamp.true, .the-bestiary .bk-cx .bk-p-note .bk-stamp.false { width: 64px; height: 26px; }
+.the-bestiary .bk-cx .bk-p-open-note { font-size: 13.5px; font-style: italic; color: var(--bk-dim); }
+.the-bestiary .bk-cx .bk-struck { margin-top: 4px; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.the-bestiary .bk-cx .bk-struck .bk-chip { height: 58px; }
+
+/* the plate: the left page of a creature's spread */
+.the-bestiary .bk-cx .bk-p-plate { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 5px; }
+/* the portrait gives way first when the plate has much to say, down to a small one */
+.the-bestiary .bk-cx .bk-p-ring { position: relative; flex: 0 1 auto; align-self: center; height: min(250px, 46cqh); min-height: 110px; width: auto; aspect-ratio: 200 / 236; margin: 6px 0 4px; }
+.the-bestiary .bk-cx .bk-p-shot { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; box-sizing: border-box; border-radius: 50% 50% 4px 4px / 42% 42% 4px 4px; border: 1px solid color-mix(in srgb, var(--bk-ink) 70%, transparent); box-shadow: inset 0 0 0 4px color-mix(in srgb, #fff 30%, transparent), 0 0 0 4px color-mix(in srgb, var(--bk-ink) 12%, transparent); background-color: color-mix(in srgb, #fff 28%, transparent); color: var(--bk-dim); font-family: var(--bk-display); font-size: 3rem; }
+.the-bestiary .bk-cx .bk-p-shot img { width: 100%; height: 100%; object-fit: cover; border: 0; display: block; }
+.the-bestiary:not(.bk-no-sepia) .bk-cx .bk-p-shot img, .the-bestiary:not(.bk-no-sepia) .bk-cx .bk-p-mini img { filter: sepia(.45); }
+.the-bestiary.bk-mono .bk-cx .bk-p-shot img, .the-bestiary.bk-mono .bk-cx .bk-p-mini img { filter: grayscale(1) contrast(1.08); }
+.the-bestiary .bk-cx .bk-p-shot.sketch, .the-bestiary .bk-cx .bk-p-mini.sketch { background-color: #e9ddbd; background-size: 70%; }
+.the-bestiary.bk-night .bk-cx .bk-p-shot { background-color: rgba(255,255,255,.05); }
+.the-bestiary.bk-night .bk-cx .bk-p-shot.sketch { filter: invert(.84) sepia(.5); }
+.the-bestiary .bk-cx .bk-p-shot.bk-drop { outline: 2px dashed var(--bk-rub); outline-offset: 4px; }
+.the-bestiary .bk-cx .bk-p-shot .bk-ripple { width: 60%; height: 60%; }
+.the-bestiary .bk-cx .bk-p-ring .bk-slain { position: absolute; right: -54px; bottom: 6px; z-index: 2; pointer-events: none; mix-blend-mode: multiply; }
+.the-bestiary.bk-night .bk-cx .bk-p-ring .bk-slain { mix-blend-mode: normal; }
+.the-bestiary .bk-cx .bk-p-deeds { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.the-bestiary .bk-cx .bk-p-deeds p { font-size: 15.5px; text-wrap: balance; }
+.the-bestiary .bk-cx .bk-p-deeds .bk-p-fell, .the-bestiary .bk-cx .bk-p-deeds .bk-p-away { font-style: italic; color: var(--bk-dim); }
+.the-bestiary .bk-cx .bk-p-deeds .bk-p-away { display: inline-block; }
+.the-bestiary .bk-cx .bk-p-tally .bk-marks { justify-content: center; }
+.the-bestiary .bk-cx .bk-p-wanted { margin: 4px 0 0; font-size: 15px; }
+.the-bestiary .bk-cx .bk-p-wanted b { font-family: var(--bk-display); font-weight: 400; color: var(--bk-rub); letter-spacing: .06em; margin-right: 4px; }
+.the-bestiary .bk-cx .bk-p-plate .bk-trophy { margin-top: 2px; }
+.the-bestiary .bk-cx .bk-p-plate .bk-seenby { margin: 0; }
+.the-bestiary .bk-cx .bk-p-formhead { display: flex; flex-direction: column; gap: 6px; }
+
+/* the contents: every kind under its kind, its seals, its page number after a dotted leader */
+.the-bestiary .bk-cx .bk-p-head { display: grid; gap: 2px; margin-bottom: 6px; }
+.the-bestiary .bk-cx .bk-p-head .bk-fresh-line { margin: 2px 0 0; }
+.the-bestiary .bk-cx .bk-p-head .bk-dropzone { margin: 4px 0 0; padding: 0; font-size: 13.5px; }
+.the-bestiary .bk-cx .bk-book.bk-drop .bk-dropzone { color: var(--bk-ink); }
+.the-bestiary .bk-cx .bk-p-group { display: flex; align-items: center; gap: 10px; margin: 12px 0 2px; font-family: var(--bk-display); font-size: 15px; letter-spacing: .04em; color: var(--bk-rub); }
+.the-bestiary .bk-cx .bk-p-group::before, .the-bestiary .bk-cx .bk-p-group::after { content: ""; flex: 1; height: 1px; background: var(--bk-rule); }
+.the-bestiary .bk-cx .bk-p-row { display: grid; grid-template-columns: auto auto minmax(14px, 1fr) auto; column-gap: 8px; align-items: end; padding: 4px 4px 4px 2px; cursor: pointer; border-radius: 2px; }
+.the-bestiary .bk-cx .bk-p-row:hover { background: color-mix(in srgb, var(--bk-ink) 6%, transparent); }
+.the-bestiary .bk-cx .bk-p-row:focus-visible { outline: 2px solid var(--bk-rub); outline-offset: 0; }
+.the-bestiary .bk-cx .bk-p-row.hidden-kind { opacity: .6; }
+.the-bestiary .bk-cx .bk-p-seals { display: inline-flex; gap: 3px; align-self: center; }
+.the-bestiary .bk-cx .bk-p-seals .bk-p-seal { width: 11px; height: 14px; border-radius: 6px 6px 1px 1px; }
+.the-bestiary .bk-cx .bk-p-backrow { grid-template-columns: auto minmax(14px, 1fr) auto; padding-left: 2px; }
+.the-bestiary .bk-cx .bk-p-rowname { min-width: 0; line-height: 1.25; }
+.the-bestiary .bk-cx .bk-p-rowname small { display: block; font-size: 13.5px; font-style: italic; color: var(--bk-dim); line-height: 1.2; }
+.the-bestiary .bk-cx .bk-p-unk { font-style: italic; }
+.the-bestiary .bk-cx .bk-p-leader { align-self: end; margin-bottom: .45em; border-bottom: 1px dotted color-mix(in srgb, var(--bk-dim) 80%, transparent); }
+.the-bestiary .bk-cx .bk-p-row:has(small) .bk-p-leader { margin-bottom: 1.85em; }
+.the-bestiary .bk-cx .bk-p-pg { font-family: var(--bk-display); font-variant-numeric: oldstyle-nums tabular-nums; color: var(--bk-dim); min-width: 1.6em; text-align: right; }
+.the-bestiary .bk-cx .bk-p-row:has(small) .bk-p-pg { align-self: start; }
+.the-bestiary .bk-cx .bk-p-row:has(small) { align-items: start; }
+.the-bestiary .bk-cx .bk-p-row:has(small) .bk-p-seals { align-self: start; margin-top: 4px; }
+.the-bestiary .bk-cx .bk-p-row:has(small) .bk-p-leader { align-self: start; margin: .95em 0 0; }
+.the-bestiary .bk-cx .bk-p-how { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; margin-top: 8px; }
+.the-bestiary .bk-cx .bk-p-row.bk-inkdrop { animation: bkInkDrop .9s ease-out both; }
+
+/* our notes and the tally at the back */
+.the-bestiary .bk-cx .bk-p-ngroup { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; }
+.the-bestiary .bk-cx .bk-p-mini { flex: none; display: grid; place-items: center; width: 26px; height: 32px; overflow: hidden; border-radius: 13px 13px 2px 2px; border: 1px solid color-mix(in srgb, var(--bk-ink) 55%, transparent); }
+.the-bestiary .bk-cx .bk-p-mini img { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
+.the-bestiary .bk-cx .bk-p-ngroup .bk-link { font-family: var(--bk-display); font-size: 19px; text-decoration: none; color: var(--bk-rub); --button-text-color: var(--bk-rub); }
+.the-bestiary .bk-cx .bk-p-head .bk-totals { margin-top: 6px; }
+.the-bestiary .bk-cx .bk-heroes { margin-top: 4px; }
+.the-bestiary .bk-cx .bk-p-rank { display: grid; grid-template-columns: minmax(0, 1fr) 4.5em 5.5em; gap: 8px; padding: 4px 2px; border-bottom: 1px dotted var(--bk-rule); cursor: pointer; }
+.the-bestiary .bk-cx .bk-p-rank .num { text-align: right; font-variant-numeric: tabular-nums; }
+.the-bestiary .bk-cx .bk-p-rankhead { margin-top: 10px; cursor: default; border-bottom: 1px solid var(--bk-rule); font-variant: small-caps; letter-spacing: .04em; color: var(--bk-dim); }
+.the-bestiary .bk-cx .bk-p-rank:not(.bk-p-rankhead):hover { background: color-mix(in srgb, var(--bk-ink) 6%, transparent); }
+.the-bestiary .bk-cx .bk-p-rank.on { background: color-mix(in srgb, var(--bk-rub) 12%, transparent); box-shadow: inset 0 -1px 0 var(--bk-rub); }
+.the-bestiary .bk-cx .bk-p-rank:focus-visible { outline: 2px solid var(--bk-rub); outline-offset: -1px; }
+.the-bestiary .bk-cx .bk-p-when { margin-top: 8px; font-variant: small-caps; letter-spacing: .04em; color: var(--bk-dim); }
+.the-bestiary .bk-cx .bk-p-log { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 3px 0; border-bottom: 1px dotted var(--bk-rule); line-height: 1.25; }
+.the-bestiary .bk-cx .bk-p-log b { font-weight: 500; }
+.the-bestiary .bk-cx .bk-p-log small { display: block; font-size: 13.5px; font-style: italic; color: var(--bk-dim); }
+.the-bestiary .bk-cx .bk-p-log.fell, .the-bestiary .bk-cx .bk-p-log.fell small { color: var(--bk-few); }
+.the-bestiary .bk-cx .bk-p-log .bk-judge { opacity: 0; } .the-bestiary .bk-cx .bk-p-log:hover .bk-judge, .the-bestiary .bk-cx .bk-p-log .bk-judge:focus-within { opacity: 1; }
+.the-bestiary .bk-cx .bk-p-log[data-fx="slide"] { animation: bkSlideIn .6s .1s cubic-bezier(.25,.8,.3,1) both; }
+.the-bestiary .bk-cx .bk-p-log.bk-fold, .the-bestiary .bk-cx .bk-p-when.bk-fold { transform-origin: 50% 0; animation: bkFold .45s var(--d, 0s) ease-in-out forwards; }
+
+/* motion on the pages: each runs once, on its event */
+.the-bestiary .bk-cx :is(.bk-p-fact, .bk-p-lore)[data-fx="band"] { width: fit-content; animation: bkPaint .6s var(--w, .3s) linear both, bkDry 3s var(--w, .3s) linear both, bkInkEdge 1.2s var(--w, .3s) linear backwards;
+  -webkit-mask-image: linear-gradient(90deg, #000 var(--bk-x), transparent calc(var(--bk-x) + 11%)); mask-image: linear-gradient(90deg, #000 var(--bk-x), transparent calc(var(--bk-x) + 11%)); }
+.the-bestiary .bk-cx :is(.bk-p-fact, .bk-p-lore).bk-dry-in[data-fx="band"] { -webkit-mask-image: none; mask-image: none; animation: bkDryIn .55s var(--w, .3s) ease-out both, bkDry 3s var(--w, .3s) linear both; }
+.the-bestiary .bk-cx .bk-p-rubric[data-fx="band"] .bk-p-seal { animation: bkSealPress .42s .15s cubic-bezier(.3,.05,.3,1) both; }
+.the-bestiary .bk-cx .bk-p-rubric[data-fx="band"] span { animation: bkFade .3s .25s both; }
+.the-bestiary .bk-cx .bk-p-by[data-fx="band"] small { animation: bkFade .3s .25s both; }
+.the-bestiary .bk-cx .bk-p-seal[data-fx="dot"] { animation: bkDot .35s var(--d, .1s) both; }
+.the-bestiary .bk-cx .bk-p-away[data-fx="away"] { animation: bkWrite .5s .15s cubic-bezier(.5,0,.3,1) both; }
+.the-bestiary .bk-cx .bk-p-plate[data-fx="kill"] .bk-slain { --r: -9deg; }
+.the-bestiary .bk-cx .bk-p-plate:has(.bk-pen-on) .bk-p-shot img { animation: bkDevelop 1.4s linear both; }
+.the-bestiary .bk-cx .bk-stick path.new, .the-bestiary .bk-cx .bk-marks path.new { stroke-dasharray: 1; stroke-dashoffset: 1; animation: bkPen .38s .15s ease-out forwards; }
+.the-bestiary .bk-cx .bk-known-line { width: 60%; }
+@media (prefers-reduced-motion: reduce) { .the-bestiary .bk-cx .bk-p-plate:has(.bk-pen-on) .bk-p-shot img { animation: none; } .the-bestiary .bk-cx .bk-p-corner::after { transition: none; } }
+
+/* a narrow window: one page at a time */
+.the-bestiary .bk-cx.bk-single .bk-book { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.the-bestiary .bk-cx.bk-single .bk-right, .the-bestiary .bk-cx.bk-single .bk-gutter { display: none; }
+.the-bestiary .bk-cx.bk-single .bk-left { -webkit-mask-image: url(../assets/tex/deckle.png); mask-image: url(../assets/tex/deckle.png); }
+
+/* ---- the strip under the book: the table colour, never the paper ---- */
+.the-bestiary .bk-strip { --bks-plate: var(--bk-table-plate, #1c2a45); --bks-trim: var(--bk-table-trim, #d3ae5e); --bks-on: #f3ecd8;
+  flex: none; display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 10px; box-sizing: border-box; border-radius: 5px; background: var(--bks-plate); border-top: 2px solid var(--bks-trim);
+  box-shadow: 0 6px 16px rgba(0,0,0,.45); color: var(--bks-on); font-family: "IM Fell English SC", Georgia, serif; font-size: 13.5px; letter-spacing: .04em; flex-wrap: wrap; }
+.the-bestiary .bk-strip .bk-s-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; width: auto; height: 32px; margin: 0; padding: 0 11px; border: 1px solid rgba(243,236,216,.35); border-radius: 3px; background: none; box-shadow: none; color: var(--bks-on); --button-text-color: var(--bks-on); font: inherit; letter-spacing: inherit; line-height: 1; white-space: nowrap; cursor: pointer; }
+.the-bestiary .bk-strip .bk-s-btn:hover { border-color: var(--bks-trim); }
+.the-bestiary .bk-strip .bk-s-btn.on { border-color: var(--bks-trim); color: var(--bks-trim); --button-text-color: var(--bks-trim); }
+.the-bestiary .bk-strip .bk-s-btn:disabled { opacity: .38; cursor: default; border-color: rgba(243,236,216,.2); }
+.the-bestiary .bk-strip .bk-s-btn:focus-visible, .the-bestiary .bk-strip .bk-s-find:focus-visible { outline: 2px solid var(--bks-trim); outline-offset: 2px; box-shadow: none; }
+.the-bestiary .bk-strip .bk-s-arrow { width: 32px; padding: 0; justify-content: center; font-size: 12.8px; }
+.the-bestiary .bk-strip .bk-s-folio { min-width: 4.2em; text-align: center; color: var(--bks-trim); font-variant-numeric: tabular-nums; }
+.the-bestiary .bk-strip .bk-s-find { flex: 1 1 140px; min-width: 110px; width: auto; height: 32px; margin: 0; padding: 0 10px; border: 1px solid rgba(243,236,216,.18); border-radius: 3px; background: rgba(0,0,0,.25); color: var(--bks-on); font-family: "EB Garamond", Georgia, serif; font-style: italic; font-size: 15px; letter-spacing: 0; box-shadow: none; }
+.the-bestiary .bk-strip .bk-s-find::placeholder { color: #c9c1b0; opacity: 1; }
+.the-bestiary .bk-strip .bk-s-chips { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.the-bestiary .bk-strip .bk-s-chip b { font-family: "EB Garamond", Georgia, serif; font-weight: 600; letter-spacing: 0; color: inherit; opacity: .85; }
+.the-bestiary .bk-strip .bk-s-this { margin-left: auto; border-color: var(--bks-trim); color: var(--bks-trim); --button-text-color: var(--bks-trim); }
+.the-bestiary .bk-strip .bk-s-this.on { background: color-mix(in srgb, var(--bks-trim) 18%, transparent); }
+.the-bestiary .bk-strip .bk-waiting { font-family: "EB Garamond", Georgia, serif; }
+
+/* ---- the drawer: the open page's tools on paper under a plate (Paper under the plate) ---- */
+.the-bestiary .bk-drawer { --bkw-plate: var(--bk-table-plate, #1c2a45); --bkw-trim: var(--bk-table-trim, #d3ae5e); --bkw-rubric: var(--bk-table-rubric, #8f2f24);
+  --bkw-paper: #efe5cf; --bkw-light: #f6efdd; --bkw-field: #e6dabf; --bkw-ink: #2b2215; --bkw-dim: #5f4c32; --bkw-rule: #a8977a; --bkw-on-plate: #f3ecd8;
+  position: absolute; z-index: 20; top: 26px; right: 26px; bottom: 76px; width: min(440px, calc(50% - 30px)); display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid rgba(243,236,216,.16); border-radius: 6px; background: var(--bkw-paper); color: var(--bkw-ink); box-shadow: 0 14px 34px rgba(0,0,0,.55);
+  font-family: "EB Garamond", Georgia, serif; font-size: 16px; line-height: 1.4; animation: bkDrawer .22s ease-out both; }
+@keyframes bkDrawer { from { opacity: 0; transform: translateY(14px); } }
+.the-bestiary.bk-still .bk-drawer { animation: none; }
+@media (prefers-reduced-motion: reduce) { .the-bestiary .bk-drawer { animation: none; } }
+.the-bestiary .bk-cx.bk-single .bk-drawer { left: 26px; width: auto; }
+.the-bestiary .bk-d-plate { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 16px; background: var(--bkw-plate); border-bottom: 2px solid var(--bkw-trim); color: var(--bkw-on-plate); }
+.the-bestiary .bk-d-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: "IM Fell English SC", Georgia, serif; font-size: 20px; letter-spacing: .03em; }
+.the-bestiary .bk-d-word { flex: none; font-family: "IM Fell English SC", Georgia, serif; font-size: 12.8px; letter-spacing: .08em; color: var(--bkw-trim); }
+.the-bestiary .bk-d-close { flex: none; width: 36px; height: 36px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--bkw-on-plate); --button-text-color: var(--bkw-on-plate); cursor: pointer; }
+.the-bestiary .bk-d-close:hover { color: var(--bkw-trim); --button-text-color: var(--bkw-trim); }
+.the-bestiary .bk-d-close:focus-visible { outline: 2px solid var(--bkw-trim); outline-offset: 2px; }
+.the-bestiary .bk-d-body { flex: 1; min-height: 0; overflow: auto; padding: 6px 16px 16px; scrollbar-width: thin; }
+.the-bestiary .bk-d-sec { padding: 10px 0 4px; border-bottom: 1px dotted var(--bkw-rule); }
+.the-bestiary .bk-d-sec:last-child { border-bottom: 0; }
+.the-bestiary .bk-d-sec h4 { margin: 0 0 6px; border: 0; font-family: "IM Fell English SC", Georgia, serif; font-weight: 400; font-size: 12.8px; letter-spacing: .1em; color: var(--bkw-rubric); }
+.the-bestiary .bk-d-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.the-bestiary .bk-d-label { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 16px; line-height: 1.25; }
+.the-bestiary .bk-d-label small { font-size: 13.5px; font-style: italic; color: var(--bkw-dim); }
+.the-bestiary .bk-d-hand { font-family: "Caveat", cursive; font-weight: 600; font-size: 19px; line-height: 1.1; color: #2c2340; }
+.the-bestiary .bk-d-hand small { font-family: "EB Garamond", Georgia, serif; font-weight: 400; }
+.the-bestiary .bk-d-hint { margin: 0; font-style: italic; color: var(--bkw-dim); }
+.the-bestiary .bk-drawer .bk-p-seal { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 28px; border-radius: 12px 12px 2px 2px; color: #f3ecd8; font-family: "IM Fell English SC", Georgia, serif; font-size: 12.8px; }
+.the-bestiary .bk-drawer .bk-p-seal.folk { background: #3f5a2a; } .the-bestiary .bk-drawer .bk-p-seal.hunters { background: #7a5a1a; } .the-bestiary .bk-drawer .bk-p-seal.few { background: #8a2a1a; }
+.the-bestiary .bk-drawer .bk-p-seal.off { background: none; color: var(--bkw-dim); box-shadow: inset 0 0 0 1.5px var(--bkw-dim); }
+.the-bestiary .bk-drawer .bk-d-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 36px; margin: 0; padding: 0 12px; border: 1px solid var(--bkw-ink); border-radius: 3px; background: none; box-shadow: none; color: var(--bkw-ink); --button-text-color: var(--bkw-ink); font-family: "IM Fell English SC", Georgia, serif; font-size: 15px; letter-spacing: .04em; line-height: 1; white-space: nowrap; cursor: pointer; }
+.the-bestiary .bk-drawer .bk-d-btn:hover { background: var(--bkw-field); }
+.the-bestiary .bk-drawer .bk-d-btn.bk-d-main { background: var(--bkw-plate); border-color: var(--bkw-trim); color: var(--bkw-on-plate); --button-text-color: var(--bkw-on-plate); }
+.the-bestiary .bk-drawer .bk-d-btn.danger:hover { border-color: #8a2a1a; color: #8a2a1a; --button-text-color: #8a2a1a; }
+.the-bestiary .bk-drawer .bk-d-btn:focus-visible, .the-bestiary .bk-drawer .bk-icon:focus-visible, .the-bestiary .bk-drawer :is(input, textarea, select):focus-visible { outline: 2px solid var(--bkw-rubric); outline-offset: 2px; box-shadow: none; }
+.the-bestiary .bk-drawer .bk-icon { width: 32px; height: 32px; color: var(--bkw-dim); --button-text-color: var(--bkw-dim); }
+.the-bestiary .bk-drawer .bk-icon:hover { color: var(--bkw-ink); --button-text-color: var(--bkw-ink); border-color: var(--bkw-rule); }
+.the-bestiary .bk-drawer .bk-d-acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 6px; }
+.the-bestiary .bk-drawer .bk-d-write, .the-bestiary .bk-drawer .bk-d-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; padding: 2px 0 6px; }
+.the-bestiary .bk-drawer .bk-d-field label { grid-column: 1 / -1; font-size: 15px; color: var(--bkw-dim); }
+.the-bestiary .bk-drawer :is(input[type="text"], select, textarea) { width: 100%; min-height: 44px; margin: 0; padding: 6px 10px; box-sizing: border-box; background: var(--bkw-field); border: 1px solid var(--bkw-rule); border-radius: 3px; color: var(--bkw-ink); font-family: "EB Garamond", Georgia, serif; font-size: 16px; box-shadow: none; }
+.the-bestiary .bk-drawer textarea { resize: vertical; line-height: 1.35; }
+.the-bestiary .bk-drawer #bk-note, .the-bestiary .bk-drawer #bk-amend { font-family: "Caveat", cursive; font-weight: 600; font-size: 19px; line-height: 1.15; color: #2c2340; }
+.the-bestiary .bk-drawer ::placeholder { color: var(--bkw-dim); opacity: 1; font-family: "EB Garamond", Georgia, serif; font-style: italic; font-size: 15px; font-weight: 400; }
+.the-bestiary .bk-drawer .bk-amend { flex: 1; display: grid; gap: 6px; }
+.the-bestiary .bk-drawer .bk-amend .bk-acts { display: flex; gap: 8px; }
+
+/* ---- the Hunters' Log (carved): Runestone ---- runes at each page's head and foot, a knot in each corner, headings on wood
+ * tags, a carved first letter, the portrait inside a serpent band with the creature's name in runes, kills as notches on a
+ * tally stick, a knot between the text and the notes, rune points round the folios. */
+.the-bestiary.bk-style-carved .bk-cx { --bk-p-top: 50px; --bk-p-bottom: 62px; --bk-p-side: 46px; }
+.the-bestiary.bk-style-carved .bk-cx .bk-page::before { background: url(../assets/tex/foxing2.png) 0 0/1024px; opacity: .16; mix-blend-mode: multiply; }
+.the-bestiary.bk-style-carved.bk-no-age .bk-cx .bk-page::before { display: none; }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-runes { display: flex; position: absolute; left: 66px; right: 66px; height: 18px; z-index: 1; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap;
+  border-top: 1px solid color-mix(in srgb, var(--bk-ink) 70%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--bk-ink) 70%, transparent); font-family: var(--bk-runic); font-size: 11.5px; letter-spacing: .35em; color: color-mix(in srgb, var(--bk-ink) 82%, transparent); }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-runes.top { top: 20px; } .the-bestiary.bk-style-carved .bk-cx .bk-p-runes.foot { bottom: 34px; }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-knot { display: block; position: absolute; width: 46px; height: 46px; z-index: 1; pointer-events: none; }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-knot.tl { top: 8px; left: 12px; } .the-bestiary.bk-style-carved .bk-cx .bk-p-knot.tr { top: 8px; right: 12px; transform: scaleX(-1); }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-knot.bl { bottom: 8px; left: 12px; transform: scaleY(-1); } .the-bestiary.bk-style-carved .bk-cx .bk-p-knot.br { bottom: 8px; right: 12px; transform: scale(-1, -1); }
+/* a <use> copy takes no rules from the page, only what it inherits: the knots read two inks from custom properties */
+.the-bestiary .bk-cx { --bk-knot-cord: color-mix(in srgb, var(--bk-ink) 92%, transparent); --bk-knot-core: #e7dcc0; }
+.the-bestiary.bk-night .bk-cx { --bk-knot-core: #2a2622; }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-foot { left: 70px; right: 70px; bottom: 11px; }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-folio::before, .the-bestiary.bk-style-carved .bk-cx .bk-p-folio::after { content: "\16EB"; font-family: var(--bk-runic); margin: 0 5px; color: var(--bk-rub); }
+/* wood: the rubrics on tags of the look's label picture (the Hunters' Log's is wood), the first letter carved from it */
+.the-bestiary.bk-style-carved .bk-cx .bk-p-rubric { display: flex; width: fit-content; padding: 2px 12px 2px 6px; border-radius: 3px; color: #f1e8d2; background: #3a2a1c var(--bk-img-label) center / cover; box-shadow: inset 0 0 0 1px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.25); font-size: 15px; text-shadow: 0 1px 0 rgba(0,0,0,.5); }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-rubric.lock { color: #e2d6bc; }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-rubric small { color: #e2d6bc; text-shadow: none; }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-rubric .bk-p-seal { box-shadow: 0 0 0 1px rgba(241,232,210,.5); }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-rubric .bk-p-seal.off { color: #f1e8d2; box-shadow: inset 0 0 0 1px rgba(241,232,210,.7); }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-open::first-letter { font-size: 2.9em; line-height: .8; color: #f1e8d2; background: #3a2a1c var(--bk-img-label) center / cover; padding: 7px 8px 5px; margin: 4px 9px 0 0; border: 2px solid #3d3731; box-shadow: inset 0 0 0 1px rgba(241,232,210,.25); text-shadow: 0 1px 0 rgba(0,0,0,.5); }
+/* the runestone: the portrait in a ring, the serpent band round it */
+.the-bestiary.bk-style-carved .bk-cx .bk-p-ring { height: min(260px, 48cqh); aspect-ratio: 1; margin: 0; }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-serpent { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.the-bestiary.bk-style-carved .bk-cx .bk-sp-cord { fill: none; stroke: #342c26; stroke-width: 26; stroke-linecap: round; }
+.the-bestiary.bk-style-carved .bk-cx .bk-sp-core { fill: none; stroke: #d8c9a6; stroke-width: 22; stroke-linecap: round; }
+.the-bestiary.bk-style-carved .bk-cx .bk-sp-runes { font-family: var(--bk-runic); font-size: 13px; letter-spacing: 4px; fill: #342c26; }
+.the-bestiary.bk-style-carved .bk-cx .bk-sp-head, .the-bestiary.bk-style-carved .bk-cx .bk-sp-tail { fill: #342c26; }
+.the-bestiary.bk-style-carved .bk-cx .bk-sp-eye { fill: #d8c9a6; }
+.the-bestiary.bk-style-carved .bk-cx .bk-sp-tongue { stroke: #342c26; stroke-width: 2; stroke-linecap: round; fill: none; }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-shot { inset: 11.2%; border-radius: 50%; border: 4px solid #3d3731; box-shadow: 0 0 0 1px #8a7a62, inset 0 0 0 1px rgba(0,0,0,.5); background-color: rgba(255,250,235,.35); }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-ring .bk-slain { right: -40px; bottom: 18px; }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-name { margin-top: -4px; }
+/* the tally stick in place of the strokes */
+.the-bestiary.bk-style-carved .bk-cx .bk-p-tally .bk-marks { display: none; }
+.the-bestiary.bk-style-carved .bk-cx .bk-stick { display: inline-flex; align-items: center; gap: 6px; }
+.the-bestiary.bk-style-carved .bk-cx .bk-stick svg { display: block; height: 20px; width: auto; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+.the-bestiary.bk-style-carved .bk-cx .bk-stick-wood { fill: #5a3e24; stroke: rgba(0,0,0,.55); stroke-width: 1; }
+.the-bestiary.bk-style-carved .bk-cx .bk-stick path { stroke: #f1e8d2; stroke-width: 2.6; stroke-linecap: round; opacity: .9; }
+.the-bestiary.bk-style-carved .bk-cx .bk-stick path.bk-cut { stroke-width: 2.4; }
+.the-bestiary.bk-style-carved .bk-cx .bk-stick .n { font-family: var(--bk-display); font-size: 19px; }
+/* a knot parts the notes from the text */
+.the-bestiary.bk-style-carved .bk-cx .bk-p-split::before { display: none; }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-split svg { display: block; width: 180px; height: 24px; }
+.the-bestiary.bk-style-carved .bk-cx .bk-p-row:hover { background: color-mix(in srgb, var(--bk-ink) 8%, transparent); }
+
+/* ---- the Ledger (ledger): a double red margin line, a big red first letter, an oval portrait, a wax seal ---- */
+.the-bestiary.bk-style-ledger .bk-cx { --bk-p-side: 48px; }
+.the-bestiary.bk-style-ledger .bk-cx .bk-p-margin { display: block; position: absolute; top: 0; bottom: 0; z-index: 1; width: 4px; border-left: 1px solid var(--bk-accent); border-right: 1px solid var(--bk-accent); opacity: .75; pointer-events: none; }
+.the-bestiary.bk-style-ledger .bk-cx :is(.bk-left, .bk-bf-page) .bk-p-margin { left: 30px; } .the-bestiary.bk-style-ledger .bk-cx :is(.bk-right, .bk-leaf) .bk-p-margin { right: 30px; }
+.the-bestiary.bk-style-ledger .bk-cx .bk-p-rubric { font-size: 15px; letter-spacing: .06em; }
+.the-bestiary.bk-style-ledger .bk-cx .bk-p-open::first-letter { font-size: 4em; line-height: .78; margin: 3px 8px 0 -2px; color: var(--bk-accent); }
+.the-bestiary.bk-style-ledger .bk-cx .bk-p-ring { height: min(250px, 46cqh); aspect-ratio: 210 / 262; margin: 10px 0 8px; }
+.the-bestiary.bk-style-ledger .bk-cx .bk-p-shot { border-radius: 50%; border: 1px solid var(--bk-ink); outline: 3px double var(--bk-ink); outline-offset: 4px; box-shadow: none; }
+.the-bestiary.bk-style-ledger .bk-cx .bk-p-ring .bk-slain { right: -38px; bottom: -4px; }
+.the-bestiary.bk-style-ledger .bk-cx .bk-p-group { letter-spacing: .08em; }
+
+/* ---- the folio (folio): flat and clean, square portraits, capitals in the heading face ---- */
+.the-bestiary.bk-style-folio .bk-cx .bk-p-title, .the-bestiary.bk-style-folio .bk-cx .bk-p-name { text-transform: uppercase; letter-spacing: .08em; font-size: 25px; }
+.the-bestiary.bk-style-folio .bk-cx .bk-p-rubric, .the-bestiary.bk-style-folio .bk-cx .bk-p-group { text-transform: uppercase; letter-spacing: .12em; font-size: 12.8px; }
+.the-bestiary.bk-style-folio .bk-cx .bk-p-shot { border-radius: 4px; border: 1px solid #d0d4da; box-shadow: none; background-color: #f1f2f4; }
+.the-bestiary.bk-style-folio .bk-cx .bk-p-open::first-letter { font-size: 2.6em; }
+
+/* ---- every new button carries its own ink (dark theme, skins): see "Buttons keep their own ink" above ---- */
+.the-bestiary .bk-cx .bk-p-row, .the-bestiary .bk-cx .bk-p-rank { --button-text-color: var(--bk-ink); }
+
+/* ---- 0.46.0: a page being drawn (the owner's pick "Pen sketch"), and the ring when a band lights ----
+   The first time a viewer opens a page that is new to them: a pen works across the portrait and it appears stroke by
+   stroke as an ink sketch (B.drawPage lays the strokes and the nib), its colours come up, the name inks in letter by
+   letter and each held band's seal presses down. Only transform, opacity and clip-path move. */
+/* While the pen works, what it has not reached yet waits blank. */
+.the-bestiary .bk-cx.bk-drawing .bk-p-plate .bk-p-ring .bk-p-shot > img { opacity: 0; animation: none; }
+.the-bestiary .bk-cx.bk-drawing .bk-p-plate .bk-p-kind:not([data-fx]) { opacity: 0; }
+.the-bestiary .bk-cx.bk-drawing .bk-page .bk-p-text .bk-p-rubric:not(.lock) .bk-p-seal:not(.bk-press) { opacity: 0; }
+.the-bestiary .bk-cx .bk-p-shot.bk-sk-under { background-image: none; }
+/* The sketch: the picture as pen lines over a pale tone (the #bk-sketch filter in book.hbs), on the paper, hatched along the
+   pen's slant, uncovered one stroke at a time. */
+.the-bestiary .bk-cx .bk-sk, .the-bestiary .bk-cx .bk-sk-ink, .the-bestiary .bk-cx .bk-sk-stroke, .the-bestiary .bk-cx .bk-sk-nib { position: absolute; inset: 0; pointer-events: none; }
+.the-bestiary .bk-cx .bk-sk-ink { mix-blend-mode: multiply; -webkit-mask-image: repeating-linear-gradient(115deg, #000 0 1.7px, rgba(0,0,0,.58) 1.7px 3.2px); mask-image: repeating-linear-gradient(115deg, #000 0 1.7px, rgba(0,0,0,.58) 1.7px 3.2px); }
+.the-bestiary .bk-cx .bk-sk-stroke { background: center / cover no-repeat; filter: url(#bk-sketch); }
+.the-bestiary.bk-night .bk-cx .bk-sk-ink { mix-blend-mode: screen; }
+.the-bestiary.bk-night .bk-cx .bk-sk-stroke { filter: url(#bk-sketch) invert(1); }
+/* No picture: the pencil stand-in is drawn in as it is. */
+.the-bestiary .bk-cx .bk-sk-ink.bk-sk-plain { mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none; }
+.the-bestiary .bk-cx .bk-sk-ink.bk-sk-plain .bk-sk-stroke { filter: none; }
+/* The nib at the working edge: a dark point with a glint. */
+.the-bestiary .bk-cx .bk-sk-nib i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 34% 34%, rgba(255,255,255,.75) 0 14%, #14100c 22%); box-shadow: 0 0 0 1px rgba(255,255,255,.28), 0 1px 2px rgba(0,0,0,.4); }
+/* The name inks in whole letters, one after another. */
+@keyframes bkInkLetter { from { opacity: 0; filter: blur(2px); } to { opacity: 1; filter: blur(0); } }
+.the-bestiary .bk-pen-svg.bk-pen-ink text { fill-opacity: 1; stroke: none; stroke-dasharray: none; stroke-dashoffset: 0; animation: bkInkLetter .25s var(--d) ease-out both; }
+/* The band's seal presses down (the Inked seal), and one soft ring goes out from a seal or dot as it lights. */
+@keyframes bkSealInk { from { transform: scale(1.7) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes bkPing { 0% { transform: scale(1); opacity: 0; } 12% { opacity: .8; } 100% { transform: scale(2.4); opacity: 0; } }
+.the-bestiary .bk-cx .bk-p-seal { --bk-ring: var(--bk-rub); }
+.the-bestiary .bk-cx .bk-p-seal.folk { --bk-ring: var(--bk-folk); } .the-bestiary .bk-cx .bk-p-seal.hunters { --bk-ring: var(--bk-hunters); } .the-bestiary .bk-cx .bk-p-seal.few { --bk-ring: var(--bk-few); }
+.the-bestiary .bk-cx .bk-p-seal:is(.bk-press, .bk-ping), .the-bestiary .bk-cx .bk-p-rubric[data-fx="band"] .bk-p-seal, .the-bestiary .bk-cx .bk-p-row .bk-p-seal[data-fx="dot"] { position: relative; }
+.the-bestiary .bk-cx .bk-p-seal:is(.bk-press, .bk-ping)::after, .the-bestiary .bk-cx .bk-p-rubric[data-fx="band"] .bk-p-seal::after, .the-bestiary .bk-cx .bk-p-row .bk-p-seal[data-fx="dot"]::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 1.5px solid var(--bk-ring); opacity: 0; pointer-events: none; animation: bkPing .5s var(--bk-ring-at, .55s) ease-out both; }
+.the-bestiary .bk-cx .bk-page .bk-p-seal.bk-press { animation: bkSealInk .45s var(--d, 0s) cubic-bezier(.3,.05,.3,1) both; --bk-ring-at: calc(var(--d, 0s) + .45s); }
+.the-bestiary .bk-cx .bk-p-seal.bk-ping { animation: bkSealInk .45s cubic-bezier(.3,.05,.3,1) both; --bk-ring-at: .45s; }
+.the-bestiary .bk-cx .bk-p-row .bk-p-seal[data-fx="dot"] { --bk-ring-at: calc(var(--d, .1s) + .3s); }
+/* The encounter tracker's dot: it fills, and the same ring. */
+@keyframes bkTrkLight { from { transform: scale(.3); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes bkTrkPing { 0% { transform: scale(1); opacity: 0; } 12% { opacity: .8; } 100% { transform: scale(2.6); opacity: 0; } }
+.bk-trk-dots i.bk-ping { position: relative; animation: bkTrkLight .3s var(--bk-ping-at, 0s) ease-out both; }
+.bk-trk-dots i.bk-ping::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 1.5px solid; border-color: inherit; opacity: 0; pointer-events: none; animation: bkTrkPing .5s calc(var(--bk-ping-at, 0s) + .15s) ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .the-bestiary .bk-cx .bk-p-seal:is(.bk-press, .bk-ping), .the-bestiary .bk-pen-svg.bk-pen-ink text, .bk-trk-dots i.bk-ping { animation: none; }
+  .the-bestiary .bk-cx .bk-p-seal::after, .bk-trk-dots i.bk-ping::after { animation: none; }
+  .the-bestiary .bk-cx .bk-sk { display: none; }
+}
+
+/* ---- The cover opens and shuts as a board on the spine (the owner's pick A, 2026-11-20) ----
+ * The front board lies over the right page in the look's cover leather, tooled in gilt with iron corners and the book's
+ * title; it lifts, swings over the spine and lands on the left, and its inside is the left page. A shadow slides off the
+ * right page as it goes; the left page waits in the dark until the board covers it. Shutting runs it back. */
+.the-bestiary .bk-cx .bk-book.bk-boarding { perspective: 2200px; perspective-origin: 50% 40%; }
+.the-bestiary .bk-board { position: absolute; top: 12px; bottom: 14px; left: 50%; right: 12px; z-index: 9; transform-origin: 0 50%; transform-style: preserve-3d; pointer-events: none; }
+.the-bestiary .bk-board.single { left: 12px; }
+.the-bestiary .bk-bf, .the-bestiary .bk-bf-inside { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.the-bestiary .bk-bf { inset: -6px -6px -6px 0; box-sizing: border-box; border-radius: 3px 6px 6px 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; overflow: hidden;
+  background: #241a12 var(--bk-img-cover) center / var(--bk-cover-scale);
+  box-shadow: inset 0 0 0 12px rgba(0,0,0,.18), inset 0 0 0 13px rgba(214,178,94,.5), inset 0 0 0 19px rgba(0,0,0,0), inset 0 0 0 20px rgba(214,178,94,.3), inset 0 0 60px rgba(0,0,0,.55), 0 10px 24px rgba(0,0,0,.55); }
+.the-bestiary .bk-bf-inside { transform: rotateY(180deg); border-radius: 3px 0 0 3px; overflow: hidden; background: #efe3c6 var(--bk-img-paper) 0 0 / var(--bk-paper-scale); }
+.the-bestiary.bk-night .bk-bf-inside { background-color: #2a2622; }
+.the-bestiary .bk-bf-inside::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; background: linear-gradient(270deg, rgba(0,0,0,.35), transparent 30%); }
+.the-bestiary .bk-bf-page { position: absolute; inset: 0; -webkit-mask: none; mask: none; }
+/* Tooled leather (pick A for the cover art): blind frames, a gilt fillet with corner fleurons, raised bands on the spine and
+   the title gilt on a sunk label. The metal is the look's trim (--bk-plate-trim): gold, or silver for the Ledger. */
+.the-bestiary .bk-bf { container-type: inline-size; --bk-gilt: var(--bk-plate-trim, #d3ae5e); box-shadow: inset 0 0 60px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.6), 0 10px 24px rgba(0,0,0,.55); }
+.the-bestiary .bk-bf-hinge { position: absolute; left: 0; top: 0; bottom: 0; width: 7%; background: linear-gradient(90deg, rgba(0,0,0,.6), rgba(0,0,0,.18) 65%, rgba(255,230,180,.08)); }
+.the-bestiary .bk-bf-hinge i { position: absolute; left: 0; right: 0; height: 2.2%; background: linear-gradient(180deg, rgba(255,235,200,.16), rgba(0,0,0,.5)); }
+.the-bestiary .bk-bf-hinge i:nth-child(1) { top: 18%; } .the-bestiary .bk-bf-hinge i:nth-child(2) { top: 38%; } .the-bestiary .bk-bf-hinge i:nth-child(3) { top: 58%; } .the-bestiary .bk-bf-hinge i:nth-child(4) { top: 78%; }
+.the-bestiary .bk-bf-tool { position: absolute; border: 1px solid rgba(0,0,0,.6); box-shadow: 0 1px 0 rgba(255,235,200,.14), inset 0 1px 0 rgba(255,235,200,.1); }
+.the-bestiary .bk-bf-tool.o { inset: 5% 5% 5% 11%; } .the-bestiary .bk-bf-tool.i { inset: 9% 9% 9% 15%; }
+.the-bestiary .bk-bf-fillet { position: absolute; inset: 7% 7% 7% 13%; border: 1.5px solid var(--bk-gilt); opacity: .85; box-shadow: 0 1px 0 rgba(0,0,0,.6); }
+.the-bestiary .bk-bf-fleuron { position: absolute; width: 13%; height: auto; fill: var(--bk-gilt); filter: drop-shadow(0 1px 0 rgba(0,0,0,.7)); }
+.the-bestiary .bk-bf-fleuron.tl { left: 14.5%; top: 8.5%; } .the-bestiary .bk-bf-fleuron.tr { right: 8.5%; top: 8.5%; transform: scaleX(-1); }
+.the-bestiary .bk-bf-fleuron.bl { left: 14.5%; bottom: 8.5%; transform: scaleY(-1); } .the-bestiary .bk-bf-fleuron.br { right: 8.5%; bottom: 8.5%; transform: scale(-1, -1); }
+.the-bestiary .bk-bf-label { position: relative; margin-left: 6%; width: 64%; padding: 8% 4% 7%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 2cqi;
+  background: rgba(0,0,0,.34); border: 1px solid color-mix(in srgb, var(--bk-gilt) 70%, transparent); outline: 1px solid color-mix(in srgb, var(--bk-gilt) 35%, transparent); outline-offset: 3px;
+  box-shadow: inset 0 3px 8px rgba(0,0,0,.7), 0 1px 0 rgba(255,235,200,.12); }
+.the-bestiary .bk-bf-orn { width: 34%; height: auto; fill: var(--bk-gilt); opacity: .9; }
+.the-bestiary .bk-bf-orn.flip { transform: scaleY(-1); }
+/* gold leaf: the title and the Hunters' Log's runes */
+.the-bestiary .bk-bf-title { max-width: 100%; text-align: center; font-family: var(--bk-display); font-weight: 400; font-size: 8.4cqi; line-height: 1.05; text-wrap: balance;
+  background: linear-gradient(180deg, color-mix(in srgb, #fff 55%, var(--bk-gilt)), var(--bk-gilt) 42%, color-mix(in srgb, #000 35%, var(--bk-gilt)) 56%, color-mix(in srgb, #fff 25%, var(--bk-gilt)));
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 0 rgba(0,0,0,.75)); }
+.the-bestiary:not([class*="bk-style-"]) .bk-bf-title { font-weight: 600; font-size: 9.4cqi; }
+.the-bestiary .bk-bf-runes { font-family: var(--bk-runic, "Noto Sans Runic"), sans-serif; font-size: 3.2cqi; letter-spacing: .4em; color: var(--bk-gilt); text-shadow: 0 1px 0 rgba(0,0,0,.75); }
+/* a painted board (B.boardArt): the whole board is one picture, its title a layer lettered into it; a renamed book is lettered here */
+.the-bestiary .bk-bf.painted { background: none; border-radius: 3px 9px 9px 3px; box-shadow: 0 10px 24px rgba(0,0,0,.55); }
+.the-bestiary .bk-bf-art, .the-bestiary .bk-bf-art-title { position: absolute; border: 0; max-width: none; object-fit: fill; }
+.the-bestiary .bk-bf-art { inset: 0; width: 100%; height: 100%; }
+.the-bestiary .bk-bf-name { position: absolute; display: grid; place-items: center; text-align: center; text-wrap: balance; font-family: var(--bk-display); font-weight: 400; font-size: 9.4cqi; line-height: 1.04; color: #cfc9be; text-shadow: 0 1px 0 rgba(0,0,0,.85), 0 -1px 1px rgba(0,0,0,.7), 0 0 1px rgba(0,0,0,.6); opacity: .9; overflow: hidden; }
+.the-bestiary .bk-bf.hunters .bk-bf-name { color: #cfa25a; font-size: 13cqi; line-height: 1.12; }
+.the-bestiary .bk-board-void { position: absolute; top: 12px; bottom: 14px; left: 12px; right: 50%; z-index: 8; pointer-events: none; background: #231c17 var(--bk-img-cover) center / var(--bk-cover-scale); filter: brightness(.35); }
+.the-bestiary .bk-board-sweep { position: absolute; top: 12px; bottom: 14px; left: 50%; right: 12px; z-index: 8; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.15) 60%, transparent); }
+@keyframes bkBoardOpen { 0% { transform: rotateY(0); } 8% { transform: rotateY(-6deg); } 100% { transform: rotateY(-180deg); } }
+@keyframes bkBoardShut { 0% { transform: rotateY(-180deg); } 100% { transform: rotateY(0); } }
+@keyframes bkBoardDark { 0% { filter: brightness(1); } 50%, 100% { filter: brightness(.55); } }
+@keyframes bkBoardSweep { 0% { opacity: .9; } 70% { opacity: .4; } 100% { opacity: 0; } }
+@keyframes bkVoidGo { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes bkVoidCome { 0%, 50% { opacity: 0; } 51%, 100% { opacity: 1; } }
+.the-bestiary .bk-board.opening { animation: bkBoardOpen 1.15s .1s cubic-bezier(.45,.05,.22,1) both; }
+.the-bestiary .bk-board.opening .bk-bf { animation: bkBoardDark 1.15s .1s both; }
+.the-bestiary .bk-board.shutting { animation: bkBoardShut .7s cubic-bezier(.5,0,.6,1) both; }
+.the-bestiary .bk-board-sweep.opening { animation: bkBoardSweep 1.2s .1s ease-out both; }
+.the-bestiary .bk-board-void.opening { animation: bkVoidGo 1.15s .1s both; }
+.the-bestiary .bk-board-void.shutting { animation: bkVoidCome .7s both; }
+.the-bestiary .bk-board.single.opening { animation-name: bkBoardOpen; }
+@media (prefers-reduced-motion: reduce) { .the-bestiary .bk-board, .the-bestiary .bk-board-void, .the-bestiary .bk-board-sweep { display: none; } }
+
+/* ---- The Lich's Pages (bone, 0.49.0, the owner's pick: cover C, the orrery of ruin, on the pages of B, the left hand) ----
+ * Night pages in bone white, a chain of finger bones down each outer edge, a left hand at the head of the outer margin, headings
+ * and the first letter on bone plaques, the portrait under a bone arch, a hand pressed in violet wax. The board is painted. */
+.the-bestiary.bk-style-bone .bk-cx { --bk-p-side: 52px; --bk-hand-eye: #26202a; }
+.the-bestiary.bk-style-bone .bk-cx .bk-p-bones { display: block; position: absolute; top: 20px; bottom: 20px; width: 12px; z-index: 1; pointer-events: none; opacity: .62;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='34'%3E%3Cg fill='%23cfc4a8'%3E%3Crect x='4' y='6' width='4' height='22' rx='2'/%3E%3Ccircle cx='3.6' cy='6' r='2.6'/%3E%3Ccircle cx='8.4' cy='6' r='2.6'/%3E%3Ccircle cx='3.6' cy='28' r='2.6'/%3E%3Ccircle cx='8.4' cy='28' r='2.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 12px 34px repeat-y; }
+/* the outer edge: a left page and the cover board's inside (a copy of it) on the left; a right page and every turning leaf (copies of it) on the right */
+.the-bestiary.bk-style-bone .bk-cx :is(.bk-left, .bk-bf-page) .bk-p-bones { left: 20px; } .the-bestiary.bk-style-bone .bk-cx :is(.bk-right, .bk-leaf) .bk-p-bones { right: 20px; }
+.the-bestiary.bk-style-bone .bk-cx .bk-p-hand { display: block; position: absolute; top: 14px; width: 30px; height: 34px; z-index: 1; pointer-events: none; color: #cfc4a8; opacity: .8; }
+.the-bestiary.bk-style-bone .bk-cx :is(.bk-left, .bk-bf-page) .bk-p-hand { left: 46px; } .the-bestiary.bk-style-bone .bk-cx :is(.bk-right, .bk-leaf) .bk-p-hand { right: 46px; transform: scaleX(-1); }
+.the-bestiary.bk-style-bone .bk-cx .bk-p-rubric:not(.struck) { width: fit-content; padding: 3px 14px 2px 6px; border-radius: 14px; color: #2a2026; background: #cfc4a8 var(--bk-img-label) center / 100% 100%; box-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.the-bestiary.bk-style-bone .bk-cx .bk-p-rubric:not(.struck) small { color: #4a3e3a; }
+.the-bestiary.bk-style-bone .bk-cx .bk-p-rubric.lock { color: #5a4e48; }
+.the-bestiary.bk-style-bone .bk-cx .bk-p-rubric .bk-p-seal:not(.off) { color: #1d1a17; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.the-bestiary.bk-style-bone .bk-cx .bk-p-rubric .bk-p-seal.off { box-shadow: inset 0 0 0 1px #5a4e48; color: #5a4e48; }
+.the-bestiary.bk-style-bone .bk-cx .bk-p-open::first-letter { font-size: 2.9em; line-height: .8; margin: 4px 9px 0 0; padding: 7px 8px 5px; color: #2a2026; background: #cfc4a8 var(--bk-img-label) center / 100% 100%; border-radius: 6px; }
+.the-bestiary.bk-style-bone .bk-cx .bk-p-ring { height: min(250px, 46cqh); aspect-ratio: 200 / 250; }
+.the-bestiary.bk-style-bone .bk-cx .bk-p-shot { border-radius: 50% 50% 6px 6px / 38% 38% 6px 6px; border: 5px solid #cfc4a8; box-shadow: 0 0 0 1px #000, 0 0 0 7px #26202a, 0 0 0 8px rgba(207,196,168,.5), 0 6px 14px rgba(0,0,0,.6); }
+.the-bestiary.bk-style-bone .bk-cx .bk-p-name { letter-spacing: .02em; }
+/* the GM's form pages (Look, Import) scroll inside the bones and under the hand */
+.the-bestiary.bk-style-bone .bk-cx .bk-scroll { margin: 52px 30px 0; height: calc(100% - 74px); }
+.the-bestiary.bk-style-bone .bk-row.on { box-shadow: inset 3px 0 0 #cfc4a8; background: rgba(207,196,168,.07); }
+.the-bestiary .bk-bf.lich .bk-bf-name { color: #d4d0dc; font-size: 7cqi; line-height: 1.02; overflow: visible; }
+
+/* ---- Field Notes, the Wandering Scholar's book (quarto, 0.49.0, the owner's pick: cover C, field notes, on the pages of B,
+ * the library quarto) ---- White wove pages inside a thick-and-thin frame, the book's name and heading as running heads in
+ * spaced capitals, red capitals for headings with a fleuron after, the portrait an engraved plate with its number above and
+ * where it was drawn below, a blue library stamp for SLAIN. The board is painted waxed canvas. */
+.the-bestiary.bk-style-quarto .bk-cx { --bk-p-top: 60px; --bk-p-bottom: 54px; --bk-p-side: 52px; }
+.the-bestiary.bk-style-quarto .bk-cx .bk-p-frame { display: block; position: absolute; top: 40px; bottom: 36px; left: 32px; right: 32px; z-index: 0; pointer-events: none; border: 1.6px solid var(--bk-ink); outline: .6px solid var(--bk-ink); outline-offset: -5px; opacity: .8; }
+.the-bestiary.bk-style-quarto .bk-cx .bk-p-runhead { display: block; position: absolute; top: 16px; left: 60px; right: 60px; z-index: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 12.5px; letter-spacing: .28em; color: var(--bk-ink); text-transform: uppercase; }
+.the-bestiary.bk-style-quarto .bk-cx .bk-p-name { font-weight: 600; font-size: 33px; letter-spacing: .01em; }
+/* the GM's form pages (Look, Import) scroll inside the ruled frame, under the running head */
+.the-bestiary.bk-style-quarto .bk-cx .bk-scroll { margin: 52px 44px 0; height: calc(100% - 100px); }
+.the-bestiary.bk-style-quarto .bk-cx .bk-p-kind { font-family: "EB Garamond", Georgia, serif; }
+.the-bestiary.bk-style-quarto .bk-cx .bk-p-ring { height: min(238px, 44cqh); aspect-ratio: 4 / 5; margin: 26px 0 34px; }
+/* 0.53.1: the plate's number and caption take 60px round the picture, so in a short page (a narrow window) the picture may
+   shrink further than the other looks' 110px before the plate's last line, "first seen by", runs onto the frame */
+.the-bestiary.bk-style-quarto .bk-cx .bk-p-ring { min-height: 84px; }
+.the-bestiary.bk-style-quarto .bk-cx .bk-p-shot { border-radius: 0; border: .8px solid var(--bk-ink); box-shadow: 0 0 0 10px #ece7d8, 0 0 0 11px rgba(20,18,16,.35), 1px 1px 0 11px rgba(20,18,16,.12); background-color: #f4f1e8; }
+.the-bestiary.bk-style-quarto.bk-mono .bk-cx .bk-p-shot img { filter: grayscale(1) contrast(1.25) brightness(1.05); }
+/* the plate's number above and where it was drawn below, centred on the plate however narrow the page makes it; the line
+ * below wraps downward into the plate's lower margin, never up over the picture */
+.the-bestiary.bk-style-quarto .bk-cx :is(.bk-p-plateno, .bk-p-from) { display: block; position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(300px, 80cqw); text-align: center; text-wrap: balance; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; color: var(--bk-ink); }
+.the-bestiary.bk-style-quarto .bk-cx .bk-p-plateno { bottom: calc(100% + 12px); font-size: 12px; line-height: 1.2; letter-spacing: .22em; text-transform: uppercase; }
+.the-bestiary.bk-style-quarto .bk-cx .bk-p-from { top: calc(100% + 13px); font-style: italic; font-weight: 500; font-size: 14px; line-height: 1.12; }
+.the-bestiary.bk-style-quarto .bk-cx .bk-p-ring .bk-slain { right: -50px; bottom: -14px; }
+.the-bestiary.bk-style-quarto .bk-cx .bk-p-rubric { font-weight: 600; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; }
+.the-bestiary.bk-style-quarto .bk-cx .bk-p-rubric:not(.struck)::after { content: "\2766"; margin-left: 2px; font-size: 14px; letter-spacing: 0; }
+.the-bestiary.bk-style-quarto .bk-cx .bk-p-open::first-letter { font-weight: 600; font-size: 3.6em; line-height: .76; margin: 6px 8px 0 0; color: var(--bk-rub); }
+.the-bestiary.bk-style-quarto .bk-row.on { box-shadow: inset 3px 0 0 var(--bk-accent); background: color-mix(in srgb, var(--bk-accent) 5%, transparent); }
+.the-bestiary .bk-bf.field .bk-bf-name { color: #2e1e12; font-family: "Josefin Sans", sans-serif; font-size: 8cqi; letter-spacing: .12em; text-transform: uppercase; text-shadow: 0 1px 0 rgba(255,230,190,.25); }
+
+/* 0.52.0 Painted band seals (the owner's picks): a book with a painted board wears its own Folk, Hunters and Few seals,
+   painted as its cover is (runestones, wax seals, finger bones, watercolour). Each picture carries its band and its state,
+   so the drawn arch, its fill, ring and numeral stand down; a contents row's seals grow so the painting reads. */
+.the-bestiary.bk-seals :is(.bk-cx, .bk-drawer) .bk-p-seal { background: center / contain no-repeat !important; box-shadow: none !important; border-radius: 0; color: transparent !important; font-size: 0 !important; text-shadow: none; }
+.the-bestiary.bk-seals :is(.bk-cx, .bk-drawer) .bk-p-seal.folk { background-image: var(--bk-seal-folk-on-b) !important; }
+.the-bestiary.bk-seals :is(.bk-cx, .bk-drawer) .bk-p-seal.hunters { background-image: var(--bk-seal-hunters-on-b) !important; }
+.the-bestiary.bk-seals :is(.bk-cx, .bk-drawer) .bk-p-seal.few { background-image: var(--bk-seal-few-on-b) !important; }
+.the-bestiary.bk-seals :is(.bk-cx, .bk-drawer) .bk-p-seal.folk.off { background-image: var(--bk-seal-folk-off-b) !important; }
+.the-bestiary.bk-seals :is(.bk-cx, .bk-drawer) .bk-p-seal.hunters.off { background-image: var(--bk-seal-hunters-off-b) !important; }
+.the-bestiary.bk-seals :is(.bk-cx, .bk-drawer) .bk-p-seal.few.off { background-image: var(--bk-seal-few-off-b) !important; }
+.the-bestiary.bk-seals .bk-cx .bk-p-seals .bk-p-seal.folk { background-image: var(--bk-seal-folk-on-s) !important; }
+.the-bestiary.bk-seals .bk-cx .bk-p-seals .bk-p-seal.hunters { background-image: var(--bk-seal-hunters-on-s) !important; }
+.the-bestiary.bk-seals .bk-cx .bk-p-seals .bk-p-seal.few { background-image: var(--bk-seal-few-on-s) !important; }
+.the-bestiary.bk-seals .bk-cx .bk-p-seals .bk-p-seal.folk.off { background-image: var(--bk-seal-folk-off-s) !important; }
+.the-bestiary.bk-seals .bk-cx .bk-p-seals .bk-p-seal.hunters.off { background-image: var(--bk-seal-hunters-off-s) !important; }
+.the-bestiary.bk-seals .bk-cx .bk-p-seals .bk-p-seal.few.off { background-image: var(--bk-seal-few-off-s) !important; }
+.the-bestiary.bk-seals .bk-cx .bk-p-seals { gap: 3px; }
+.the-bestiary.bk-seals .bk-cx .bk-p-seals .bk-p-seal { width: 22px; height: 22px; }
+.the-bestiary.bk-seals .bk-cx .bk-p-row:has(small) .bk-p-seals { margin-top: 1px; }
+.the-bestiary.bk-seals .bk-cx .bk-p-rubric .bk-p-seal { width: 36px; height: 34px; }
+.the-bestiary.bk-seals .bk-drawer .bk-p-seal { width: 30px; height: 30px; }
+.the-bestiary.bk-seals .bk-cx .bk-p-seal::after { border-radius: 50%; }
+
+/* 0.53.0: the book opens shut on its cover (the owner's pick A). The front board lies alone on a dark desk, centred over the
+   pages (translateX(-50%) from its place on the right page); a press slides it onto the right page and the swing above runs. */
+.the-bestiary .bk-desk { position: absolute; inset: 0; z-index: 8; border-radius: inherit; background: radial-gradient(ellipse at 50% 45%, #2a231c, #0f0c0a 75%); transition: opacity .38s ease; }
+.the-bestiary .bk-desk.going { opacity: 0; }
+.the-bestiary .bk-board.shut { pointer-events: auto; cursor: pointer; transform: translateX(-50%); transition: transform .38s cubic-bezier(.4,0,.2,1); }
+.the-bestiary .bk-board.shut.single, .the-bestiary .bk-board.shut.sliding { transform: none; }
+.the-bestiary .bk-board.shut .bk-bf { transition: filter .2s ease; }
+.the-bestiary .bk-board.shut:hover .bk-bf { filter: brightness(1.07); }
+.the-bestiary .bk-board.shut:focus-visible { outline: none; }
+.the-bestiary .bk-board.shut:focus-visible .bk-bf { box-shadow: 0 0 0 2px var(--bk-plate-trim, #d3ae5e), 0 10px 24px rgba(0,0,0,.55); }
+.the-bestiary .bk-board-void.waiting { opacity: 0; transition: opacity .38s ease; }
+.the-bestiary .bk-desk.going ~ .bk-board-void.waiting { opacity: 1; }
+.the-bestiary .bk-cover-hint { position: absolute; z-index: 10; left: 50%; bottom: 28px; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+  font-family: var(--bk-print); font-style: italic; font-size: 17px; line-height: 1.2; letter-spacing: .02em; color: #e9d9b0;
+  background: rgba(15,12,10,.74); border: 1px solid color-mix(in srgb, var(--bk-plate-trim, #d3ae5e) 55%, transparent); border-radius: 2px; padding: 6px 16px; }
+@media (prefers-reduced-motion: reduce) { .the-bestiary .bk-board.shut { display: block; transition: none; } .the-bestiary .bk-desk { transition: none; } }
+
+/* 0.54.0 (the owner's pick A): a setting's one short line, and its whole explanation behind a small ? that opens under it. */
+details.bk-help { display: inline; }
+details.bk-help > summary { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 4px; border: 1px solid currentColor; border-radius: 50%;
+  font-size: 11px; font-style: normal; font-weight: 600; line-height: 1; list-style: none; cursor: help; opacity: 0.75; vertical-align: 1px; }
+details.bk-help > summary::-webkit-details-marker { display: none; }
+details.bk-help > summary:is(:hover, :focus-visible) { opacity: 1; }
+details.bk-help[open] > summary { opacity: 1; }
+details.bk-help > .bk-help-full { display: block; margin-top: 4px; }
+
+/* 0.55.0: our row on Lorekeeper's Size Up card. The GM's Take back sits beside Open; a read taken back is struck for everyone. */
+.lk-sib-row .bk-sib-back { flex: none; width: auto; padding: 0 8px; line-height: 1.6; font-size: 0.9em; }
+.lk-sib-row.bk-sib-struck > span:not(.bk-sib-taken) { text-decoration: line-through; opacity: 0.6; }
+.lk-sib-row .bk-sib-taken { margin-left: auto; font-style: italic; font-size: 0.9em; opacity: 0.8; }

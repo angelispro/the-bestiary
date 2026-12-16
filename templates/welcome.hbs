@@ -1,0 +1,18 @@
+<div class="bk-titlepage">
+  <h2 class="bk-tp-head">{{localize "BESTIARY.Welcome.Head"}}</h2>
+  <span class="bk-tp-rule" aria-hidden="true"></span>
+  <p class="bk-tp-lead">{{lead}}</p>
+  <ul class="bk-tp-bands">
+    {{#each bands}}
+    <li class="bk-tp-band {{id}}">
+      <span class="bk-arch {{id}}" aria-hidden="true">{{n}}</span>
+      <span class="bk-tp-text"><strong>{{name}}</strong><span>{{line}}</span></span>
+    </li>
+    {{/each}}
+  </ul>
+  <p class="bk-tp-note">{{note}}</p>
+  <div class="bk-tp-actions">
+    <button type="button" class="bk-main" data-action="openBook" autofocus>{{localize "BESTIARY.Welcome.Open"}}</button>
+    {{#if isGM}}<button type="button" class="bk-link" data-action="openSettings">{{localize "BESTIARY.Welcome.Settings"}}</button>{{/if}}
+  </div>
+</div>

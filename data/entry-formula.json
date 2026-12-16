@@ -1,0 +1,30 @@
+{
+  "$comment": "Bestiary entry formula. Give this whole file to any AI (ChatGPT, Claude, Gemini, a model of your own) and ask for the output object only. Paste the answer into the book's Import page. In Foundry, Bestiary's Import page copies this file with your campaign voice and the creatures to write added.",
+  "prompt": "Write Bestiary entries for a tabletop campaign. For every creature listed under write_these, return one entry in output_shape. Return one JSON object only, no prose around it, keyed by the creature's name exactly as given.",
+  "output_shape": {
+    "<Creature name exactly as given>": {
+      "aliases": ["One or two names the folk of the campaign use for it. Empty list when none."],
+      "folk": ["One to three short lines of what anyone sees or has heard: how it looks, where it is met, how it hunts, what the folk say. Player-safe, no spoilers."],
+      "hunters": ["One to three short lines of what a hunter or a scholar knows: what hurts it, what it shrugs off, how it fights, what to do about it. Player-safe. Use the facts given for the creature; do not contradict them."],
+      "few": ["One to three short lines of what only a few know: its gifts, the old tales, the secret behind it. This band may hold a spoiler; it is shown only when earned."],
+      "rumour": "One line: a tale the party might have heard of it before meeting it, in the voice of someone telling it."
+    }
+  },
+  "rules": [
+    "One JSON object only, keyed by the names given. No markdown fences, no commentary.",
+    "Every line is one sentence or two, under 40 words. The page is read in the middle of a fight.",
+    "Folk and Hunters are told to the players the moment they earn them: nothing there may give away a plot. Secrets go in Few.",
+    "Use the facts given with each creature (what it is, how it moves, what hurts it). Add what the stat block cannot say: how it hunts, what the folk say, what to do about it.",
+    "Write in the campaign's voice when one is given. Use its words; never use the words it forbids.",
+    "Do not invent names of people or places unless the campaign notes give them."
+  ],
+  "example": {
+    "Winter Wolf": {
+      "aliases": ["the white wolves of the pass"],
+      "folk": ["Runs the high passes in packs of three or four, white as the snow it hunts in.", "Its breath is a killing cold; shepherds above the tree line find their flocks frozen where they stood."],
+      "hunters": ["Fire sends it running. Cold it does not feel.", "It knocks a hunter down and the pack closes in; keep your feet and keep your back to a rock."],
+      "few": ["The old tales call them the hounds of the Frost Jarl, and say one pack still wears his collar and answers to his horn."],
+      "rumour": "Old Ketil says the white wolves took his whole flock in one night, and never left a track."
+    }
+  }
+}
