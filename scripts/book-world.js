@@ -709,6 +709,7 @@ globalThis.Bestiary ??= {};
     if (FROM_GM.has(data.type) && !user?.isGM) return;
     if (data.type === "hit") { if (B.isWriter()) B.onHit(data, user); return; }
     if (data.type === "recall") { if (B.isWriter()) B.onRecall(data, from); return; }
+    if (data.type === "autopsy") { if (B.isWriter()) B.onAutopsy(data, from); return; } // 0.59.3
     if (data.type === "relay") { B.onRelay(data, user).catch((err) => B.warn("relay", err)); return; }
     if (data.type === "relayed") { B.onRelayed(data, user); return; }
     if (data.type === "rise") { B.playRise(data); return; }

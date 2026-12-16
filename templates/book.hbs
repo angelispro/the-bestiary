@@ -235,6 +235,9 @@
       {{#if mine.length}}<section class="bk-d-sec"><h4>{{localize "BESTIARY.Drawer.Mine"}}</h4>
         {{#each mine}}<div class="bk-d-row bk-q {{#if editing}}bk-q-edit{{/if}}" data-id="{{id}}">{{#if editing}}<span class="bk-amend"><textarea id="bk-amend" rows="2" maxlength="500">{{text}}</textarea><span class="bk-acts"><button type="button" class="bk-d-btn bk-d-main" data-action="noteAmend" data-id="{{id}}">{{localize "BESTIARY.Notes.Save"}}</button><button type="button" class="bk-d-btn" data-action="noteEditCancel">{{localize "BESTIARY.Notes.Cancel"}}</button></span></span>{{else}}<span class="bk-d-label bk-d-hand">{{text}}<small>{{when}}</small></span><span class="bk-judge"><button type="button" class="bk-icon" data-action="noteEdit" data-id="{{id}}" title="{{localize "BESTIARY.Notes.Edit"}}"><i class="fa-solid fa-pen"></i></button><button type="button" class="bk-icon" data-action="unnote" data-id="{{id}}" title="{{localize "BESTIARY.Notes.Withdraw"}}"><i class="fa-solid fa-trash"></i></button></span>{{/if}}</div>{{/each}}
       </section>{{/if}}
+      {{#if autopsy}}<section class="bk-d-sec"><h4>{{localize "BESTIARY.Autopsy.Title"}}</h4>
+        <div class="bk-d-row"><span class="bk-d-label">{{localize "BESTIARY.Autopsy.Body"}}<small>{{autopsy}}</small></span><button type="button" class="bk-d-btn" data-action="autopsy">{{localize "BESTIARY.Autopsy.Do"}}</button></div>
+      </section>{{/if}}
       {{#if canRecallAny}}<section class="bk-d-sec"><h4>{{localize "BESTIARY.Drawer.Recall"}}</h4>
         {{#each bands}}{{#if canRecall}}<div class="bk-d-row"><i class="bk-p-seal {{id}} off">{{numeral}}</i><span class="bk-d-label">{{label}}<small>{{recallLine}}</small></span><button type="button" class="bk-d-btn" data-action="recall" data-band="{{id}}">{{localize "BESTIARY.Recall.Try"}}</button></div>{{/if}}{{/each}}
       </section>{{/if}}

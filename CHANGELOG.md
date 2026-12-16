@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.61.0 (public beta)
+
+From 0.60.1, a reload is enough.
+
+- **Autopsy.** When a creature has fallen, its page gives players an **Examine it** button. The first band opens at once; one roll of the skill a recall uses, 5 harder, can open the other two. Each character may examine a kind once a session. It follows the **Players try to recall** setting.
+
 ## 0.60.1 (public beta)
 
 - **Looks and monster books are named by style:** Norse, Gothic, The Lich. The help says where a page's lore comes from (Lorekeeper's monster book).

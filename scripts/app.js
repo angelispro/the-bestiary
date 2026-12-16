@@ -167,6 +167,8 @@ globalThis.Bestiary ??= {};
           isTrue: n.verdict === true, isFalse: n.verdict === false })),
         mine: isGM ? [] : [...k.notes].reverse().filter((n) => n.by === viewerId && n.verdict === null).map((n) => ({ ...n, when: when(n.at), editing: editing === n.id })),
         canRecallAny: bands.some((x) => x.canRecall),
+        // 0.59.3: a body to open up (autopsy.js): the first band given, the two deeper ones a harder roll.
+        autopsy: bands.some((x) => x.canRecall) && B.bodyOf?.(k) ? B.autopsyLine(k, words, t, word) : "",
         fresh: fresh(k), runes: shown(k) ? B.serpentText(nameOf(k)) : "",
         slainLine: shown(k) ? (slainRows.length ? t("BESTIARY.Deeds.SlainLine", { times: B.timesWord(slainRows.length, t),
           who: B.whoWords(slainRows, "byName", { unknown: t("BESTIARY.Deeds.Nobody"), t }) }) : t("BESTIARY.Deeds.NoneSlain")) : "",
@@ -268,7 +270,7 @@ globalThis.Bestiary ??= {};
         welcome: () => B.welcome(), page: BestiaryApp.onTab, turn: BestiaryApp.onTurn, drawer: BestiaryApp.onDrawer,
           pick: BestiaryApp.onPick, noteSave: BestiaryApp.onNoteSave, judge: BestiaryApp.onJudge, unnote: BestiaryApp.onUnnote,
         tell: BestiaryApp.onTell, takeBack: BestiaryApp.onTakeBack, unread: BestiaryApp.onUnread, chip: BestiaryApp.onChip,
-          recall: BestiaryApp.onRecall, mystery: BestiaryApp.onMystery, hide: BestiaryApp.onHide, remove: BestiaryApp.onRemove,
+          recall: BestiaryApp.onRecall, autopsy: BestiaryApp.onAutopsy, mystery: BestiaryApp.onMystery, hide: BestiaryApp.onHide, remove: BestiaryApp.onRemove,
           merge: BestiaryApp.onMerge, aliasSave: BestiaryApp.onAliasSave, wantedSave: BestiaryApp.onWantedSave,
           keepWrite: BestiaryApp.onKeepWrite,
         nightPage: BestiaryApp.onNightPage, picture: BestiaryApp.onPicture, pictureClear: BestiaryApp.onPictureClear,
@@ -976,6 +978,8 @@ globalThis.Bestiary ??= {};
     static onChip(ev, el) { const id = el.dataset.chip; if (!B.INDEX_CHIPS.includes(id)) return; if (this.filters.has(id)) this.filters.delete(id); else this.filters.add(id); this.render(); }
     /** A player tries to recall a locked band (E7). */
     static async onRecall(ev, el) { if (this.selected) await B.tryRecall(this.selected, el.dataset.band); }
+    /** A player opens up a fallen creature (0.59.3). */
+    static async onAutopsy() { if (this.selected) await B.tryAutopsy(this.selected); }
     /** Take back a band told by mistake this session (D-BE1, 0.40.0). */
     static async onTakeBack(ev, el) { if (game.user?.isGM && this.selected) await B.takeBackBand(this.selected, el.dataset.band); }
     static async onUnread(ev, el) { if (game.user?.isGM && this.selected && el.dataset.read) await B.unreadNow(this.selected, el.dataset.read); }
