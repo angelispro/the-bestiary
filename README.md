@@ -1,6 +1,6 @@
 # Bestiary
 
-A monster book for the players, for Foundry VTT 13 and dnd5e 5.x.
+A monster book for the players, for Foundry 13 and 14, dnd5e 5 and 6.
 
 Every creature kind the party has met gets a page, and the page fills in as they learn.
 
@@ -17,20 +17,21 @@ Every creature kind the party has met gets a page, and the page fills in as they
   fight rises when an encounter ends. Each player picks Everything, Marks only or None.
 - **Moments on the map.** A first meeting is a lantern finding the creature and throwing its shadow; a kill drains the
   creature to ink that streams into a book, which snaps shut. Only on tokens each screen can see, never with a name.
-- **Looks.** Ready-made looks for Raiders, Strahd, Vecna and any other campaign, or build your own on the Look page.
+- **Looks.** Ready-made looks (Norse, Gothic, the Lich's, a scholar's field notes, a clean folio), or build your own on the Look page.
 
 The full list is in [docs/features.md](docs/features.md).
 
 ## Install
 
-Unzip `the-bestiary-v<version>.zip` into your Foundry `Data/modules` folder, or upload it with your host's file
-manager. Turn it on in the world.
+1. On Foundry's setup screen, open **Add-on Modules**, press **Install Module**, and paste this into **Manifest URL**:
+   `https://github.com/angelispro/the-bestiary/releases/latest/download/module.json`
+2. Launch your world, open **Manage Modules**, turn on Bestiary, and save.
 
 ## First night
 
 1. As GM, turn the module on and reload. A short welcome explains the book once; reopen it from **How the book
    fills** in the book window's menu.
-2. Press the book button on the token controls (or B). With Lorekeeper on, the book offers the campaign's look;
+2. Press the book button on the token controls (or B). With Lorekeeper on, the book offers the look of the style you picked there;
    change it on the Look page.
 3. Run a fight as usual. Creatures go in the book as the players see them; kills and Size Ups fill the pages.
    The defaults suit most tables.
@@ -76,8 +77,6 @@ kill card or page. Set it on things a module puts on the map that only look like
 ## Beta, help and license
 
 Runs on Foundry 13 and 14, dnd5e 5 and 6.
-
-Install: in Foundry's Add-on Modules tab press **Install Module** and paste the manifest link from the latest release.
 
 This is a public beta: back up your world before you install it. Bestiary was built with a lot of help from an AI assistant, code and words both. Report a problem on the repository's Issues page with your Foundry and dnd5e versions and any red lines from the console (F12).
 
