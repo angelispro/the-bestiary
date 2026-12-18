@@ -62,6 +62,8 @@ globalThis.Bestiary ??= {};
   };
   Hooks.once("init", () => {
     B.registerSettings();
+    B.registerBookSheet?.();
+    B.registerCovers?.();
     // What other modules may call (E4): Lorekeeper's Size Up card opens a page through it.
     const mod = game.modules?.get?.(B.ID);
     if (mod) mod.api = Object.freeze({ version: 3, open: (opts) => B.openForApi(opts), pageFor: (doc) => B.pageForApi(doc), motion: Object.freeze({ demo: (name) => B.demoMotion(name) }) });
@@ -107,7 +109,7 @@ globalThis.Bestiary ??= {};
     B.askToLook(); B.sayEyes();
     // 0.51.1: the book wears the campaign's look by itself (after Lorekeeper has its theme), unless the GM chose otherwise.
     setTimeout(() => B.followCampaignNow().catch((err) => B.warn("campaign look", err)), 2000);
-    setTimeout(() => { B.checkNight(); B.dropHuntersTear().catch((err) => B.warn("tear", err)); B.renameCover().catch((err) => B.warn("cover", err)); B.upgradeVecna().catch((err) => B.warn("vecna", err)); }, 3000);
+    setTimeout(() => { B.keepSoon?.(6000); B.checkNight(); B.dropHuntersTear().catch((err) => B.warn("tear", err)); B.renameCover().catch((err) => B.warn("cover", err)); B.upgradeVecna().catch((err) => B.warn("vecna", err)); B.refreshBookLore().catch((err) => B.warn("book notes", err)); B.bookEntriesNow().then((m) => m && B.refresh?.()).catch(() => null); B.syncLorekeeper().catch((err) => B.warn("lorekeeper sync", err)); }, 3000);
     // Its own beat, so nothing above can stand in its way.
     setTimeout(() => B.maybeWelcome().catch((err) => B.warn("welcome", err)), 2500);
   });
@@ -151,6 +153,11 @@ globalThis.Bestiary ??= {};
   Hooks.on("midi-qol.RollComplete", (workflow) => { try { B.onWorkflow(workflow); } catch (err) { B.warn("workflow", err); } });
   Hooks.on("dnd5e.transformActor", (host, source) => { try { B.onShape(host, source); } catch (err) { B.warn("shape", err); } });
   Hooks.on("lorekeeper.sizeUp", (data) => { try { B.onSizeUp(data); } catch (err) { B.warn("size up", err); } });
+  // 0.62.0: a band Lorekeeper tells any other way (research, a ruling, a Tell) opens on the page too, a moment after.
+  let lkSoon = null;
+  // 0.63.0: the book's journal follows the book, Lorekeeper's lore and the look, a few seconds after the last change.
+  Hooks.on("updateSetting", (doc) => { if (["the-bestiary.book", "the-bestiary.look", "the-lorekeeper.record"].includes(doc?.key)) B.keepSoon?.(); });
+  Hooks.on("updateSetting", (doc) => { if (doc?.key === "the-lorekeeper.record") { clearTimeout(lkSoon); lkSoon = setTimeout(() => B.syncLorekeeper().catch((err) => B.warn("lorekeeper sync", err)), 1500); } });
   Hooks.on("renderTokenHUD", (app, html) => { try { B.hudButton(app, html); } catch (err) { B.warn("hud", err); } });
   Hooks.on("getHeaderControlsActorSheetV2", (app, controls) => { try { B.sheetControls(app, controls); } catch (err) { B.warn("sheet", err); } });
   // The card's "Open the page" link.

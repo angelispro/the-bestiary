@@ -16,12 +16,41 @@ globalThis.Bestiary ??= {};
   const listOf = (trait) => {
     const v = trait?.value;
     const base = v instanceof Set ? [...v] : Array.isArray(v) ? v : [];
-    const custom = String(trait?.custom ?? "").split(";").map((x) => x.trim()).filter(Boolean);
-    return { base, custom };
+    const raw = String(trait?.custom ?? "").split(";").map((x) => x.trim()).filter(Boolean);
+    // An imported sheet ticks the first words of the rule as types and types the rest ("And Slashing From Nonmagical Attacks").
+    const ran = raw.some((x) => /^and\s+slashing\b.*non-?\s?magical/i.test(x));
+    return { base: ran ? base.filter((k) => !/^(?:bludgeoning|piercing|slashing)$/.test(k)) : base, custom: raw.map(B.sheetHarm).filter(Boolean) };
   };
+  // ---- 0.59.4 (the owner: "clean it up"): a sheet's game text said in plain words, the same rules as Lorekeeper's Size Up (1.73.2) ----
+  // One line of a roll table filed as its own item: "Eye Rays: 1: Devour Magic Ray", "1-2: Blazing Red".
+  const OPTION = /^(?:(.+?):\s*)?\d+(?:\s*[\u2013\u2014-]\s*\d+)?:\s*(.+)$/;
+  /** "Acid Spit (Recharge 4-6)" is Acid Spit, "Longsword +1" a Longsword. A name that is nothing else is left as it was. Pure. */
+  B.sheetName = (name) => {
+    const raw = String(name ?? "").trim();
+    const x = raw.replace(/\s*[([][^)\]]*[)\]]/g, "").replace(/^variant:\s*/i, "").replace(/,?\s*\+\d+\b/g, "").replace(/\s*-\s*(?:\d+|two|one)[- ]?h(?:and(?:s|ed)?)?$/i, "").replace(/\s+\d+\/d(?:ay)?$/i, "").replace(OPTION, "$2").replace(/\s+thrown$/i, "").replace(/[\s.,;:]+$/, "")
+      .replace(/(\S\s+)(And|Or|Of|The|With|From|In|To)(?=\s)/g, (m, before, w) => before + w.toLowerCase()).trim();
+    return x || raw;
+  };
+  /** Each name once; "Hurl Skegg\u00f8x" or "Spear Throw" is not told beside the Skegg\u00f8x or the Spear itself. Pure. */
+  B.sheetNames = (names = []) => {
+    const heads = new Set(names.map((n) => B.sheetName(n).toLowerCase()));
+    names = names.filter((n) => { const m = /^(.+?):\s/.exec(String(n ?? "").trim()); return !m?.[1] || !heads.has(m[1].toLowerCase()); });
+    const all = [...new Map(names.map(B.sheetName).filter(Boolean).map((x) => [x.toLowerCase(), x])).values()], have = new Set(all.map((x) => x.toLowerCase()));
+    return all.filter((x) => { const m = /^(?:hurl(?:ed)?|throw|thrown)\s+(.+)$|^(.+?)\s+(?:throw|toss)$/i.exec(x); return !m || !have.has((m[1] ?? m[2]).toLowerCase()); });
+  };
+  /** "Bludgeoning, Piercing, And Slashing From Nonmagical Attacks" is nonmagical blows. Pure. */
+  B.sheetHarm = (text) => String(text ?? "").replace(/\s+senses\b.*$/i, "").replace(/\s*\([^)]*\)/g, "")
+    .replace(/(?:non-?\s?magical\s+)?(?:bludgeoning,?\s*(?:and\s+)?)?(?:piercing,?\s*)?(?:and\s+)?slashing(?:\s+(?:damage\s+)?from\s+non-?\s?magical\s+(?:attacks|weapons)(.*))?$/i, (m, but) => {
+      if (!/non-?\s?magical/i.test(m)) return m.replace(/^and\s+/i, "");
+      const metal = /silver/i.test(but ?? "") ? "silver" : /adamantine/i.test(but ?? "") ? "adamantine" : "";
+      return metal ? `blows neither magical nor ${metal}` : "nonmagical blows";
+    }).trim();
+  /** A trait that works against its bearer (Sunlight Sensitivity): its flaw, never a gift. Pure. */
+  B.isFlaw = (name) => /\b(?:sensitivity|hypersensitivity|susceptibility|(?<!\bon )weakness(?:es)?|aversion|forbiddance|vulnerability)\b|\bfear of\b/i.test(String(name ?? ""));
+  // No gifts: a legendary action filed as a feature, an order a companion is given, Lorekeeper's own Size Up, a sheet's headings.
+  const NOT_TRAITS = /\(costs? \d+ actions?\)|\(companion action\)|^size up\b|^(?:regional effects|lair actions|description|trigger)$/i;
   const named = (keys, labels) => keys.map((k) => labels?.[k] ?? k);
   const saveOf = (ability) => { const s = ability?.save; const n = Number(typeof s === "object" && s !== null ? s.value : s); return Number.isFinite(n) ? n : null; };
-  const uniq = (xs, cap) => [...new Set(xs.filter(Boolean))].slice(0, cap);
 
   /**
    * The lines of every band for a creature, from its sheet: `{ folk: [], hunters: [], few: [] }`.
@@ -48,7 +77,7 @@ globalThis.Bestiary ??= {};
     else if (!onlyFoot && ways.length) out.folk.push(t(fastest >= 40 ? "BESTIARY.Fact.MovesFast" : "BESTIARY.Fact.Moves", { ways: B.wayList(ways, t) }));
     const ac = Number(attrs.ac?.value);
     if (Number.isFinite(ac) && ac > 0) out.folk.push(t(`BESTIARY.Fact.Armour.${ac <= 12 ? "light" : ac <= 16 ? "medium" : "heavy"}`));
-    const weapons = uniq(itemsOf(actor).filter((i) => i?.type === "weapon").map((i) => i.name), 4);
+    const weapons = B.sheetNames(itemsOf(actor).filter((i) => i?.type === "weapon").map((i) => i.name)).slice(0, 4);
     if (weapons.length) out.folk.push(t("BESTIARY.Fact.Fights", { list: weapons.join(", ") }));
     // dnd5e 5.3 moved the ranges under senses.ranges and warns on every read of the old keys: the new place first, the old
     // keys only on a sheet that has no ranges (0.43.0).
@@ -73,15 +102,19 @@ globalThis.Bestiary ??= {};
     const feeble = abilities.filter(([, a]) => Number.isFinite(Number(a?.value)) && Number(a.value) <= 6).map(([k]) => labels.abilities?.[k] ?? k);
     if (feeble.length) out.hunters.push(t("BESTIARY.Fact.Feeble", { list: feeble.join(", ") }));
     const legres = actor?.system?.resources?.legres ?? {};
-    if (Number(legres.max) > 0) out.hunters.push(t("BESTIARY.Fact.LegRes", { count: Number(legres.max) }));
+    if (Number(legres.max) > 0) out.hunters.push(Number(legres.max) === 1 ? t("BESTIARY.Fact.LegResOne") : t("BESTIARY.Fact.LegRes", { count: Number(legres.max) }));
     if (numbers) {
       if (Number.isFinite(ac) && ac > 0) out.hunters.push(t("BESTIARY.Fact.Ac", { ac }));
       const max = Number(attrs.hp?.max); if (Number.isFinite(max) && max > 0) out.hunters.push(t("BESTIARY.Fact.Hp", { hp: max }));
     }
     // ---- Few: its gifts and its spells ----
-    const gifts = uniq(itemsOf(actor).filter((i) => i?.type === "feat" && !NOT_GIFTS.test(String(i.name ?? "").trim()) && !isUniversal(i)).map((i) => i.name), 6);
+    const counted = Number(legres.max) > 0;
+    const traitsOf = B.sheetNames(itemsOf(actor).filter((i) => i?.type === "feat" && !NOT_TRAITS.test(String(i.name ?? "").trim()) && !isUniversal(i)).map((i) => i.name))
+      .filter((n) => !NOT_GIFTS.test(n) && !(counted && /^legendary resistance\b/i.test(n)));
+    const gifts = traitsOf.filter((n) => !B.isFlaw(n)).slice(0, 6), flaws = traitsOf.filter(B.isFlaw).slice(0, 3);
     if (gifts.length) out.few.push(t("BESTIARY.Fact.Gifts", { list: gifts.join(", ") }));
-    const spells = uniq(itemsOf(actor).filter((i) => i?.type === "spell").map((i) => i.name), 6);
+    if (flaws.length) out.few.push(t("BESTIARY.Fact.Flaws", { list: flaws.join(", ") }));
+    const spells = B.sheetNames(itemsOf(actor).filter((i) => i?.type === "spell").map((i) => i.name)).slice(0, 6);
     if (spells.length) out.few.push(t("BESTIARY.Fact.Spells", { list: spells.join(", ") }));
     return out;
   };

@@ -41,14 +41,14 @@ globalThis.Bestiary ??= {};
     metBySight: ["MetBySight", true], metOnSight: ["MetOnSight", false], metByTarget: ["MetByTarget", true], heard: ["Heard", true], friendly: ["Friendly", false], meetTeaches: ["MeetTeaches", true],
     killTeaches: ["KillTeaches", true], struck: ["Struck", true], practice: ["Practice", false], numbers: ["Numbers", false], lore: ["Lore", true], autoLore: ["AutoLore", true], followMysteries: ["FollowMysteries", true],
     chatCards: ["ChatCards", true], fightRecap: ["FightRecap", true], escapes: ["Escapes", true], wounds: ["Wounds", true], trackerDots: ["TrackerDots", true],
-    playersName: ["PlayersName", true], playersDraw: ["PlayersDraw", true], nightPage: ["NightPage", true]
+    playersName: ["PlayersName", true], playersDraw: ["PlayersDraw", true], nightPage: ["NightPage", true], bookJournal: ["BookJournal", true]
   });
   /** The settings in Foundry's list, under four headings (the owner's pick A). */
   B.SETTING_GROUPS = Object.freeze([
     { id: "Meeting", keys: ["metBySight", "metOnSight", "metByTarget", "heard", "friendly", "meetTeaches"] },
     { id: "Learning", keys: ["killTeaches", "struck", "practice", "numbers", "lore", "autoLore", "followMysteries"] },
     { id: "Fights", keys: ["chatCards", "fightRecap", "escapes", "wounds", "trackerDots"] },
-    { id: "Table", keys: ["playersName", "playersDraw", "nightPage"] }
+    { id: "Table", keys: ["playersName", "playersDraw", "nightPage", "bookJournal"] }
   ]);
   /** The settings a 0.9.0 book had; everything since came later and is off in "Like before". */
   const BEFORE = new Set(["meetTeaches", "killTeaches", "playersName", "friendly", "numbers", "lore", "playersDraw", "chatCards"]);

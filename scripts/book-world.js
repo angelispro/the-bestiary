@@ -45,25 +45,84 @@ globalThis.Bestiary ??= {};
       if (!held && k.mystery && k.mysteryAuto && actorOf(k.key)) B.op({ kind: "mystery", key: k.key, on: false });
     }
   };
-  /** A new creature's lore comes from the campaign's monster book, when that book is installed and has it. */
+  /** The campaign's monster book, Lorekeeper's own creatures and Example Campaigns' over them (0.34.0), read once a book. */
   let loreMemo = null;
+  B.bookEntriesNow = async () => {
+    const lk = game.modules?.get?.("the-lorekeeper")?.active ? globalThis.Lorekeeper : null;
+    const want = B.loreBookId({ lorekeeper: lk, campaign: B.campaignOf(game.world?.id ?? "", game.world?.title ?? "") });
+    if (!want) return null;
+    if (loreMemo?.id !== want) loreMemo = { id: want, map: (async () => {
+      const read = async (url) => { try { const res = await fetch(url, { cache: "no-store" }); return res.ok ? B.parseEntries(await res.text()).entries : []; } catch { return []; } };
+      const own = game.modules?.get?.("the-lorekeeper") ? await read(`modules/the-lorekeeper/data/monsters-${want}.json`) : [];
+      const ex = game.modules?.get?.("the-lorekeeper-examples") ? await read(`modules/the-lorekeeper-examples/data/monsters-${want}.json`) : [];
+      // In Lorekeeper's order: the campaign's creatures first, then the module's own; the campaign's telling stands.
+      const map = B.mergeBookEntries(ex, own, ex);
+      loreMemo.done = map;
+      return map;
+    })() };
+    return loreMemo.map;
+  };
+  /**
+   * 0.62.0: the monster book's own lines for a page's band, once the book is read (else none). Where Lorekeeper counts
+   * clues, these are told a clue at a time on its card, so the page shows what was told, not the whole note.
+   */
+  B.bookLinesOf = (key, band) => {
+    const map = loreMemo?.done, k = B.getBook().kinds?.[key];
+    if (!map || !k) return [];
+    const entry = B.bookEntryFor(map, k.name) ?? (k.alias ? B.bookEntryFor(map, k.alias) : null);
+    return B.autoEntry(entry, k.name)?.lore?.[band] ?? [];
+  };
+  /**
+   * 0.62.0: the book keeps up with Lorekeeper. Whatever Lorekeeper has told the party, however it was told, opens the same
+   * band on the creature's page, so the words it told show there as it told them (B.loreOf). The writer GM only, quietly.
+   */
+  B.syncLorekeeper = async () => {
+    if (!B.isWriter() || B.setting("lore") === false || !game.modules?.get?.("the-lorekeeper")?.active) return 0;
+    let record = null; try { record = game.settings.get("the-lorekeeper", "record"); } catch { return 0; }
+    const gaps = B.lorekeeperGaps(B.getBook(), record);
+    for (const g of gaps) await B.op({ kind: "learn", key: g.key, band: g.band, by: null, byName: "", how: "lorekeeper", quiet: true });
+    if (gaps.length) console.info(`${B.ID} | opened ${gaps.length} page band(s) Lorekeeper had told`);
+    return gaps.length;
+  };
+  /** Lorekeeper tells its lore a clue at a time (its Learn by setting), so its told lines are the page's word on the book. */
+  B.cluesCounted = () => {
+    const lk = game.modules?.get?.("the-lorekeeper")?.active ? globalThis.Lorekeeper : null;
+    return !!lk && B.setting("lore") !== false && (lk.clueModeOn?.() ?? false);
+  };
+  /** A new creature's lore comes from the campaign's monster book, when that book is installed and has it. */
   B.fillLore = async (key) => {
     if (!B.isWriter() || B.setting("autoLore") === false) return;
     const kind = B.getBook().kinds?.[key];
-    const lk = game.modules?.get?.("the-lorekeeper")?.active ? globalThis.Lorekeeper : null;
-    const want = B.loreBookId({ lorekeeper: lk, campaign: B.campaignOf(game.world?.id ?? "", game.world?.title ?? "") });
-    if (!kind || !want || Object.keys(kind.lore ?? {}).length) return;
+    if (!kind || Object.keys(kind.lore ?? {}).length) return;
     try {
-      // 0.34.0: the standard creatures live in Lorekeeper's own data and the campaign's own in Example Campaigns; read both.
-      if (loreMemo?.id !== want) loreMemo = { id: want, map: (async () => {
-        const read = async (url) => { try { const res = await fetch(url, { cache: "no-store" }); return res.ok ? B.parseEntries(await res.text()).entries : []; } catch { return []; } };
-        const own = game.modules?.get?.("the-lorekeeper") ? await read(`modules/the-lorekeeper/data/monsters-${want}.json`) : [];
-        const ex = game.modules?.get?.("the-lorekeeper-examples") ? await read(`modules/the-lorekeeper-examples/data/monsters-${want}.json`) : [];
-        return B.mergeBookEntries(own, ex);
-      })() };
-      const entry = B.autoEntry((await loreMemo.map).get(String(kind.name).toLowerCase()), kind.name);
+      // 0.62.0: found under any of its names, as Lorekeeper finds it ("Brask Holloway, 1st Form", "Gorm the Fishman").
+      const map = await B.bookEntriesNow(); if (!map) return;
+      const entry = B.autoEntry(B.bookEntryFor(map, kind.name) ?? (kind.alias ? B.bookEntryFor(map, kind.alias) : null), kind.name);
       if (entry) await B.op({ kind: "import", entries: [entry] });
     } catch (err) { B.warn("lore", err); }
+  };
+  /**
+   * 0.62.0, once a world for each new list of retired notes: every met page whose notes came from an older monster book is
+   * given the book's newest notes (a hunter's corrected notes, say), and a met page with no notes that the book now finds
+   * gets them. The GM's own lines stay. Nothing is opened: a page shows only the bands the party had already earned.
+   */
+  B.refreshBookLore = async () => {
+    if (!B.isWriter() || B.setting("autoLore") === false) return 0;
+    let list; try { const res = await fetch(`modules/${B.ID}/data/retired-book-lines.json`, { cache: "no-store" }); list = res.ok ? await res.json() : null; } catch { list = null; }
+    const map = await B.bookEntriesNow();
+    const mark = `${loreMemo?.id ?? ""}|${list?.version ?? ""}`;
+    if (!map || !list || B.setting("bookLoreMark") === mark) return 0;
+    const retired = new Set(list.marks ?? []);
+    const pages = [];
+    for (const k of Object.values(B.getBook().kinds ?? {})) {
+      const entry = B.bookEntryFor(map, k.name) ?? (k.alias ? B.bookEntryFor(map, k.alias) : null);
+      const lore = entry ? B.bookLoreNow(k, entry, retired) : null;
+      if (lore) pages.push({ key: k.key, lore });
+    }
+    if (pages.length) await B.op({ kind: "relore", key: pages[0].key, pages });
+    await game.settings.set(B.ID, "bookLoreMark", mark);
+    if (pages.length) console.info(`${B.ID} | ${pages.length} pages given the monster book's newest notes`);
+    return pages.length;
   };
   const sessionNow = () => { try { return game.modules?.get?.("the-lorekeeper")?.active ? (globalThis.Lorekeeper?.sessionNumberNow?.() ?? null) : null; } catch { return null; } };
   /** Lorekeeper has counted a new session since the last page: the one before it is over, so its page is written. */
@@ -302,27 +361,52 @@ globalThis.Bestiary ??= {};
     return out;
   };
 
-  /** The book to keep: every page the party may read, written into one journal they keep. Written again on each press. */
-  B.writeKeep = async () => {
-    if (!game.user?.isGM) return null;
+  /**
+   * 0.63.0: the book as a journal. Every page the party may read, in the same words as the book's page, in one journal the
+   * players can read, named like the book. Opening it opens the book itself (B.registerBookSheet), shut on its cover; a link
+   * to a page opens the book at that creature. Kept in step by the writer GM a few seconds after the book, Lorekeeper's
+   * lore or the look changes; pages are updated in place, so links to them hold.
+   */
+  B.keptJournal = () => game.journal?.find?.((j) => j.flags?.[B.ID]?.kept) ?? null;
+  let keeping = false, keepAgain = false;
+  B.writeKeep = async ({ quiet = false } = {}) => {
+    if (quiet ? !B.isWriter() : !game.user?.isGM) return null;
+    if (keeping) { keepAgain = true; return null; }
+    keeping = true;
     try {
       const pages = B.keepPages?.() ?? [];
-      if (!pages.length) { ui.notifications?.info?.(B.t("BESTIARY.Keep.Nothing")); return null; }
-      const name = B.t("BESTIARY.Keep.Title");
-      const data = pages.map((p, i) => ({ name: p.name, type: "text", sort: (i + 1) * 100, text: { content: p.html, format: CONST.JOURNAL_ENTRY_PAGE_FORMATS.HTML } }));
-      let entry = game.journal?.find?.((j) => j.flags?.[B.ID]?.kept);
-      if (entry) {
-        await entry.deleteEmbeddedDocuments("JournalEntryPage", entry.pages.map((p) => p.id));
-        await entry.createEmbeddedDocuments("JournalEntryPage", data);
-      } else {
+      let entry = B.keptJournal();
+      if (!pages.length && !entry) { if (!quiet) ui.notifications?.info?.(B.t("BESTIARY.Keep.Nothing")); return null; }
+      const name = B.lookOf(B.lookNow()).title || B.t("BESTIARY.Keep.Title");
+      const HTML = CONST.JOURNAL_ENTRY_PAGE_FORMATS.HTML;
+      const plan = B.keepPlan(entry ? entry.pages.contents.map((p) => ({ id: p.id, key: p.flags?.[B.ID]?.key ?? null, name: p.name, html: p.text?.content ?? "", sort: p.sort })) : [], pages);
+      const data = (p) => ({ name: p.name, type: "text", sort: p.sort, text: { content: p.html, format: HTML }, flags: { [B.ID]: { key: p.key } } });
+      if (!entry) {
         const folder = await B.journalFolder();
-        entry = await JournalEntry.create({ name, folder: folder?.id ?? null, ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER }, flags: { [B.ID]: { kept: true } }, pages: data });
+        entry = await JournalEntry.create({ name, folder: folder?.id ?? null, ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER },
+          flags: { [B.ID]: { kept: true }, core: { sheetClass: B.BOOK_SHEET } }, pages: plan.add.map(data) });
+      } else {
+        if (entry.name !== name || entry.flags?.core?.sheetClass !== B.BOOK_SHEET || entry.flags?.scriptorium?.cover) {
+          await entry.update({ name, "flags.core.sheetClass": B.BOOK_SHEET, "flags.scriptorium.-=cover": null });
+        }
+        if (plan.drop.length) await entry.deleteEmbeddedDocuments("JournalEntryPage", plan.drop);
+        if (plan.change.length) await entry.updateEmbeddedDocuments("JournalEntryPage", plan.change.map((p) => ({ _id: p.id, name: p.name, sort: p.sort, "text.content": p.html, [`flags.${B.ID}.key`]: p.key })));
+        if (plan.add.length) await entry.createEmbeddedDocuments("JournalEntryPage", plan.add.map(data));
       }
-      await ChatMessage.create({ speaker: { alias: B.t("BESTIARY.Night.Folder") },
-        content: `<p>${foundry.utils.escapeHTML(B.t("BESTIARY.Keep.Written", { n: pages.length }))} @UUID[${entry.uuid}]{${foundry.utils.escapeHTML(name)}}</p>` });
-      entry.sheet?.render(true);
+      if (!quiet) {
+        await ChatMessage.create({ speaker: { alias: B.t("BESTIARY.Night.Folder") },
+          content: `<p>${foundry.utils.escapeHTML(B.t("BESTIARY.Keep.Written", { n: pages.length }))} @UUID[${entry.uuid}]{${foundry.utils.escapeHTML(name)}}</p>` });
+        entry.sheet?.render(true);
+      }
       return entry;
     } catch (err) { B.warn("keep", err); return null; }
+    finally { keeping = false; if (keepAgain) { keepAgain = false; B.keepSoon(); } }
+  };
+  /** The journal written again a moment after the last change, when the GM keeps it (setting bookJournal). */
+  let keepTimer = null;
+  B.keepSoon = (ms = 3000) => {
+    if (!B.isWriter() || B.setting("bookJournal") === false) return;
+    clearTimeout(keepTimer); keepTimer = setTimeout(() => B.writeKeep({ quiet: true }), ms);
   };
 
   /**
@@ -819,7 +903,7 @@ globalThis.Bestiary ??= {};
       const actor = (k.keys ?? [k.key]).map((kk) => game.actors?.get?.(kk.slice(6))).find(Boolean) ?? null;
       const facts = actor ? B.factsOf(actor, { labels, t: B.t, numbers: false }) : {};
       creatures.push({ name: k.name,
-        kind: [labels.sizes?.[k.size] ?? k.size, labels.types?.[k.group] ?? (k.group === "unknown" ? "" : k.group)].filter(Boolean).join(" "),
+        kind: [labels.sizes?.[k.size] ?? k.size, labels.types?.[B.groupWord(k.group)] ?? (B.groupWord(k.group) === "unknown" ? "" : B.groupWord(k.group))].filter(Boolean).join(" "),
         facts: [...(facts.folk ?? []), ...(facts.hunters ?? [])], alias: k.alias });
     }
     for (const n of String(more ?? "").split(/[,\n]/).map((x) => x.trim()).filter(Boolean)) if (!creatures.some((c) => c.name.toLowerCase() === n.toLowerCase())) creatures.push({ name: n });
@@ -965,7 +1049,7 @@ globalThis.Bestiary ??= {};
   };
 
   /** Lorekeeper's lore lines for a kind at a band, when the GM shows them and Lorekeeper keeps any. */
-  B.loreOf = (key, band) => {
+  B.loreOf = (key, band, { party = false } = {}) => {
     if (B.setting("lore") === false || !game.modules?.get?.("the-lorekeeper")?.active) return [];
     try {
       const record = game.settings.get("the-lorekeeper", "record");
@@ -974,7 +1058,8 @@ globalThis.Bestiary ??= {};
       const out = [];
       for (const kk of keys) {
         const held = record?.subjects?.[kk]?.bands?.[B.TO_LOREKEEPER[band]];
-        if (!held || (held.privateTo && !game.user?.isGM && !held.privateTo.includes(game.user?.id))) continue;
+        // 0.63.0: the party's journal (party) holds only what the whole party was told, whoever writes it
+        if (!held || (held.privateTo && (party || (!game.user?.isGM && !held.privateTo.includes(game.user?.id))))) continue;
         for (const x of held.text ?? []) { const line = String(x); if (line && !out.includes(line)) out.push(line); }
       }
       return out;
@@ -1011,6 +1096,8 @@ globalThis.Bestiary ??= {};
     // 0.51.1: the GM said No to the campaign's look; the book never dresses itself again (a look picked by hand still can).
     game.settings.register(B.ID, "lookDeclined", { scope: "world", config: false, type: Boolean, default: false });
     game.settings.register(B.ID, "night", { scope: "world", config: false, type: Object, default: {} });
+    // 0.62.0: which monster book and list of retired notes this world's pages were last brought up to.
+    game.settings.register(B.ID, "bookLoreMark", { scope: "world", config: false, type: String, default: "" });
     game.settings.register(B.ID, "seen", { scope: "client", config: false, type: Object, default: {} });
   };
 })();

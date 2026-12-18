@@ -192,11 +192,66 @@ globalThis.Bestiary ??= {};
     return out.join("\n");
   };
 
+  /** A type without the book's own note: "humanoid (any race)" is a humanoid (0.59.4). A page kept from before reads right too. Pure. */
+  B.groupWord = (word) => B.typeSpelled(String(word ?? "").replace(/\s*\((?:any\b[^)]*\)|[^)]*$)/i, "").trim()) || "unknown";
+  // 0.62.0: an imported sheet misspells its type now and then ("swarm of tiny contructs"). A long word a letter off one of
+  // dnd5e's type words (two for the longest) is that type, as Lorekeeper reads it; short ones are left alone. Pure.
+  const TYPE_WORDS = ["humanoid", "celestial", "aberration", "elemental", "construct", "monstrosity"];
+  const editsApart = (a, b) => {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
+  };
+  B.typeSpelled = (type) => String(type ?? "").replace(/[A-Za-z]{7,}/g, (w) => {
+    const lower = w.toLowerCase(), plural = /s$/.test(lower) ? "s" : "", stem = plural ? lower.slice(0, -1) : lower;
+    if (TYPE_WORDS.includes(stem) || TYPE_WORDS.includes(lower)) return w;
+    const hit = TYPE_WORDS.find((t) => !stem.startsWith(t) && editsApart(stem, t) <= (t.length >= 9 ? 2 : 1));
+    if (!hit) return w;
+    const out = hit + plural;
+    return w[0] === w[0].toUpperCase() ? out[0].toUpperCase() + out.slice(1) : out;
+  });
+  /**
+   * 0.62.0: a band's lines on the page. Lorekeeper's told lines lead; the page's own follow, but not a monster-book line
+   * Lorekeeper tells a clue at a time (`book`, the lines it counts), and not one that repeats a told line or holds it whole
+   * ("Beetles nest ... walks around." told, the full note it starts kept back). Pure.
+   */
+  B.pageLore = (told = [], own = [], book = []) => {
+    const plain = (x) => String(x ?? "").replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
+    const said = told.map(plain).filter(Boolean), fromBook = new Set(book.map(plain));
+    const kept = own.filter((l) => { const p = plain(l); return p && !fromBook.has(p) && !said.some((s) => p.includes(s) || s.includes(p)); });
+    return [...told, ...kept];
+  };
+  /**
+   * 0.62.0: what Lorekeeper has told the party that the book does not hold yet: a band held for the whole party on a
+   * creature Lorekeeper knows (by a Size Up, research, a ruling, a Tell, a fact said aloud), on a page the book has, that
+   * the page has not opened. One row a page, its deepest band. Pure.
+   */
+  B.lorekeeperGaps = (book, record) => {
+    const out = new Map();
+    const pageOf = (key) => {
+      const k = book?.kinds?.[B.resolveKey(book, key)];
+      return k ?? Object.values(book?.kinds ?? {}).find((x) => (x.keys ?? []).includes(key)) ?? null;
+    };
+    for (const [key, s] of Object.entries(record?.subjects ?? {})) {
+      const k = pageOf(key); if (!k) continue;
+      for (const [lk, band] of Object.entries(B.FROM_LOREKEEPER)) {
+        const held = s?.bands?.[lk];
+        if (!held || held.privateTo || k.bands?.[band]) continue;
+        const was = out.get(k.key);
+        if (!was || B.BANDS.indexOf(band) > B.BANDS.indexOf(was.band)) out.set(k.key, { key: k.key, band });
+      }
+    }
+    return [...out.values()];
+  };
   /** The book's group for a creature type: dnd5e's type word, "unknown" when the sheet has none. */
   B.groupOf = (actor) => {
     const type = actor?.system?.details?.type;
     const word = String(typeof type === "object" && type !== null ? type.value || type.custom : type ?? "").trim().toLowerCase();
-    return word || "unknown";
+    return B.groupWord(word);
   };
 
   /** What a creature's sheet says of it, kept on the kind so the book still reads once the token is gone. */
@@ -465,6 +520,11 @@ globalThis.Bestiary ??= {};
         if (op.list === "fell") { row.who = op.id ?? null; row.whoName = op.name ?? ""; } else { row.by = op.id ?? null; row.byName = op.name ?? ""; }
         break;
       }
+      // 0.62.0: pages' notes brought up to their monster book (B.bookLoreNow), all in one op; bands, tale and name stay as they were.
+      case "relore": {
+        for (const r of op.pages ?? []) { const k = next.kinds[B.resolveKey(next, r?.key)]; if (k && r.lore && typeof r.lore === "object") { k.lore = r.lore; k.changed = now; } }
+        break;
+      }
       case "mystery": { const k = next.kinds[key]; if (k) { k.mystery = !!op.on; k.mysteryAuto = !!op.on && !!op.auto; } break; }
       case "shadow": { const k = next.kinds[key]; if (k) k.shadow = String(op.img ?? "").trim() || null; break; }
       case "hide": { const k = next.kinds[key]; if (k) k.hidden = !!op.on; break; }
@@ -706,7 +766,7 @@ globalThis.Bestiary ??= {};
   /** The kinds a viewer sees, in the book's order: by group, then name. A hidden kind is the GM's alone. */
   B.kindsFor = (book, { isGM = false } = {}) => Object.values(book?.kinds ?? {})
     .filter((k) => isGM || B.partySees(k))
-    .sort((a, b) => (a.group === b.group ? 0 : a.group === "unknown" ? 1 : b.group === "unknown" ? -1 : a.group.localeCompare(b.group)) || String(a.alias || a.name).localeCompare(String(b.alias || b.name)));
+    .sort((a, b) => { const ga = B.groupWord(a.group), gb = B.groupWord(b.group); return (ga === gb ? 0 : ga === "unknown" ? 1 : gb === "unknown" ? -1 : ga.localeCompare(gb)) || String(a.alias || a.name).localeCompare(String(b.alias || b.name)); });
 
   /** "Leif ×2, Astrid": who did a thing, most often first. */
   B.whoList = (rows = [], field = "byName", { unknown = "?" } = {}) => {
@@ -792,6 +852,59 @@ globalThis.Bestiary ??= {};
   };
   /** One book's entries from Lorekeeper's own data and Example Campaigns', the campaign's own creatures over the standard ones. */
   B.mergeBookEntries = (...lists) => { const out = new Map(); for (const list of lists) for (const e of list ?? []) if (e?.name) out.set(String(e.name).toLowerCase(), e); return out; };
+  /**
+   * 0.62.0: the names a sheet may be filed under in a monster book, nearest first, as Lorekeeper looks (its 1.76.0): as
+   * written, then without a form ("Brask Holloway, 1st Form"), a role after a dash ("Pell - Vampire Spawn") or a title after a
+   * comma ("Oswin, First Prisoner").
+   */
+  const bookName = (s) => String(s ?? "").replace(/[’‘]/g, "'").replace(/[“”]/g, "\"").replace(/\s+/g, " ").trim().toLowerCase();
+  B.bookNameTries = (name) => {
+    const raw = String(name ?? "").replace(/\s*\(?\d+\)?\s*$/, "").trim();
+    const forms = [raw, raw.replace(/,?\s*\b\d+(?:st|nd|rd|th)\s+form$/i, ""), raw.replace(/\s+[-–—]\s+.*$/, ""), raw.replace(/,\s+.*$/, "")];
+    return [...new Set(forms.map((x) => bookName(x)).filter(Boolean))];
+  };
+  /** A book's entry for a page's name (0.62.0): by its name or one of the entry's other names, trying each of the name's forms. */
+  B.bookEntryFor = (map, name) => {
+    if (!map?.get) return null;
+    const all = [...map.values()];
+    // As Lorekeeper looks (its monsterEntry): each name tried in turn, the book read in order, a name or an alias alike, so
+    // an alias two creatures share ("the little devil") finds the one Lorekeeper tells.
+    for (const n of B.bookNameTries(name)) {
+      const hit = all.find((e) => bookName(e?.name) === n || (e?.aliases ?? []).some((a) => bookName(a) === n));
+      if (hit) return hit;
+    }
+    return null;
+  };
+  /**
+   * A note's fingerprint (0.62.0): 12 hex characters, two FNV-1a passes over the note with its spaces and quotes made plain.
+   * data/retired-book-lines.json lists the notes a monster book has dropped this way, so no campaign's words ship here.
+   */
+  B.lineMark = (line) => {
+    const s = bookName(line);
+    let a = 0x811c9dc5, b = 0x01000193 ^ 0x5bd1e995;
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193) >>> 0; b = Math.imul(b ^ c, 0x01000193 + 2) >>> 0; }
+    return (a.toString(16).padStart(8, "0") + b.toString(16).padStart(8, "0")).slice(0, 12);
+  };
+  /**
+   * A met page's notes brought up to its book (0.62.0), or null when nothing changes. A page whose notes still hold one the
+   * book has since dropped (a mark in `retired`), or a page with no notes at all, is given the book's notes band by band,
+   * followed by every line of the page's own that no book ever held (the GM's). Pure.
+   */
+  B.bookLoreNow = (kind, entry, retired) => {
+    const lore = kind?.lore ?? {}, fresh = entry?.lore ?? {};
+    if (!B.BANDS.some((b) => fresh[b]?.length)) return null;
+    const empty = !B.BANDS.some((b) => lore[b]?.length);
+    const stale = B.BANDS.some((b) => (lore[b] ?? []).some((l) => retired?.has?.(B.lineMark(l))));
+    if (!empty && !stale) return null;
+    const out = {};
+    for (const b of B.BANDS) {
+      const book = (fresh[b] ?? []).map((x) => String(x).trim()).filter(Boolean);
+      const own = (lore[b] ?? []).filter((l) => !retired?.has?.(B.lineMark(l)) && !book.includes(l));
+      const lines = [...new Set([...book, ...own])];
+      if (lines.length) out[b] = lines;
+    }
+    return JSON.stringify(out) === JSON.stringify(Object.fromEntries(B.BANDS.filter((b) => lore[b]?.length).map((b) => [b, lore[b]]))) ? null : out;
+  };
   /** An entry from a monster book as it goes in on its own: the lore only, never the book's own names or pictures for the page. Null when it has none. */
   B.autoEntry = (entry, name) => { const lore = entry?.lore ?? {}; return B.BANDS.some((b) => lore[b]?.length) ? { name, aliases: [], lore, tale: "", picture: null } : null; };
   /**

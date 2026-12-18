@@ -35,7 +35,7 @@ globalThis.Bestiary ??= {};
    * the actor is gone); `loreFor(key, band)` Lorekeeper's lines. Pure given those two.
    */
   B.bookModel = (book, { isGM = false, viewerId = null, selected = null, tab = "creatures", search = "", t = (k) => k,
-    factsFor = () => ({}), loreFor = () => [], playersName = true, playersDraw = true, labels = {}, words = null, dateOf = dayOf,
+    factsFor = () => ({}), loreFor = () => [], bookLinesFor = () => [], playersName = true, playersDraw = true, labels = {}, words = null, dateOf = dayOf,
     bountiesFor = () => [], trophiesFor = () => [], importing = null, look = null, fonts = [], lookNote = "", ready = {},
     tallyFilter = null, faceOf = () => null, books = [], seen = null, editing = null, before = null, lookBefore = null, told = () => false,
     filters = [], fightKeys = [], recall = "off", pages = {}, leaf = 0, single = false, drawer = false, dossiers = [] } = {}) => {
@@ -59,7 +59,7 @@ globalThis.Bestiary ??= {};
     const passes = (k) => { const f = flagsOf(k); return [...on].every((x) => f.includes(x)); };
     const rows = kinds.map((k) => ({
       key: k.key, name: nameOf(k), alias: shown(k) ? (k.alias || (k.rumour ? t("BESTIARY.Entry.Rumour") : "")) : (k.alias || heardOnly(k) ? "" : t("BESTIARY.UnknownHint")), img: shown(k) ? B.pictureOf(k) : null, unknown: !shown(k), heard: !shown(k) && heardOnly(k),
-      group: shown(k) ? k.group : "unknown", selected: k.key === selected, hidden: !!k.hidden, mystery: !!k.mystery, rumour: !!k.rumour,
+      group: shown(k) ? B.groupWord(k.group) : "unknown", selected: k.key === selected, hidden: !!k.hidden, mystery: !!k.mystery, rumour: !!k.rumour,
       pack: B.metCount(k) > B.fightCount(k) ? B.metCount(k) : 0, slainWords: shown(k) && slainOf(k).length ? t("BESTIARY.Index.Slain", { count: slainOf(k).length }) : "", fresh: fresh(k), searchText: searchText(k), filterFlags: flagsOf(k).join(" "), hit: (!q || searchText(k).includes(q)) && passes(k),
       dots: B.BANDS.map((b) => { const on = shown(k) && !!k.bands[b]; return { band: b, on, title: t(on ? "BESTIARY.Index.DotOn" : "BESTIARY.Index.DotOff", { band: word(b) }) }; })
     }));
@@ -87,11 +87,11 @@ globalThis.Bestiary ??= {};
     if (k) {
       const facts = shown(k) ? factsFor(k.key) : {};
       // The type is in the details under the name, so Folk does not open with it again.
-      const typeLine = shown(k) ? [labels.sizes?.[k.size] ?? k.size, labels.types?.[k.group] ?? (k.group === "unknown" ? "" : k.group)].filter(Boolean).join(" ").toLowerCase() : "";
+      const typeLine = shown(k) ? [labels.sizes?.[k.size] ?? k.size, labels.types?.[B.groupWord(k.group)] ?? (B.groupWord(k.group) === "unknown" ? "" : B.groupWord(k.group))].filter(Boolean).join(" ").toLowerCase() : "";
       const bands = B.BANDS.map((b) => {
         const held = shown(k) ? k.bands[b] : null;
         const lines = held ? (facts[b] ?? []).filter((l, i) => !(b === "folk" && i === 0 && typeLine && String(l).replace(/\.$/, "").trim().toLowerCase() === typeLine)) : [];
-        const lore = held ? [...loreFor(k.key, b), ...(k.lore?.[b] ?? []).filter((l) => !loreFor(k.key, b).includes(l))] : [];
+        const lore = held ? B.pageLore(loreFor(k.key, b), k.lore?.[b] ?? [], bookLinesFor(k.key, b)) : [];
         const dc = words?.[b]?.dc ?? null;
         // A heading for the band: "What all folk know", or Lorekeeper's own name for it where the table renamed the bands.
         const own = words?.[b]?.name, rubric = own && own.toLowerCase() !== t(`BESTIARY.Band.${b}`).toLowerCase() ? own : t(`BESTIARY.Band.Rubric.${b}`);
@@ -148,7 +148,7 @@ globalThis.Bestiary ??= {};
         // The alias is the party's own name for it, so it stays theirs to see and change even while the kind is a mystery.
         key: k.key, name: nameOf(k), alias: k.alias, img: shown(k) ? B.pictureOf(k) : null, unknown: !shown(k), mystery: isGM && !!k.mystery, hidden: isGM && !!k.hidden,
         rumour: shown(k) && !!k.rumour, tale: shown(k) ? (k.tale ?? "") : "", ownPicture: shown(k) && !!k.picture, canDraw: shown(k) && (isGM || playersDraw),
-        kindLine: shown(k) ? [labels.sizes?.[k.size] ?? k.size, labels.types?.[k.group] ?? (k.group === "unknown" ? "" : k.group)].filter(Boolean).join(" ") : "",
+        kindLine: shown(k) ? [labels.sizes?.[k.size] ?? k.size, labels.types?.[B.groupWord(k.group)] ?? (B.groupWord(k.group) === "unknown" ? "" : B.groupWord(k.group))].filter(Boolean).join(" ") : "",
         first: k.first ? [k.first.scene, when(k.first.at)].filter(Boolean).join(", ") : (k.rumour ? t("BESTIARY.Entry.Rumour") : ""),
         last: (() => { const m = fights > 1 ? B.lastMeeting(k) : null; return m ? [m.scene, when(m.at)].filter(Boolean).join(", ") : ""; })(),
         yet: shown(k) ? bands.filter((x) => !x.held).map((x) => (words?.[x.id]?.dc ? t("BESTIARY.Entry.YetDc", { band: x.label, dc: words[x.id].dc }) : x.label)).join(", ") : "",
@@ -1123,7 +1123,8 @@ globalThis.Bestiary ??= {};
   B.viewOptions = (selected = null) => {
     const labels = B.labels(), numbers = B.setting("numbers") === true;
     const factsFor = (key) => { const actor = game.actors?.get?.(String(key).slice(6)); return actor ? B.factsOf(actor, { labels, t: B.t, numbers }) : {}; };
-    return { t: B.t, factsFor, loreFor: B.loreOf, labels, words: B.bandWords(selected), dateOf: B.dateOf,
+    const clues = B.cluesCounted?.() ?? false;
+    return { t: B.t, factsFor, loreFor: B.loreOf, bookLinesFor: clues ? B.bookLinesOf : () => [], labels, words: B.bandWords(selected), dateOf: B.dateOf,
       playersName: B.setting("playersName") !== false, playersDraw: B.setting("playersDraw") !== false,
       bountiesFor: (k) => B.bountiesFor?.(k) ?? [], trophiesFor: (k) => B.trophiesFor?.(k) ?? [] };
   };
@@ -1131,9 +1132,30 @@ globalThis.Bestiary ??= {};
   B.keepPages = () => {
     const book = B.getBook();
     return B.kindsFor(book, { isGM: false }).filter((k) => !k.mystery && (k.first || k.shapes?.length)).map((k) => {
-      const view = B.bookModel(book, { ...B.viewOptions(k.key), isGM: false, selected: k.key });
-      return view.entry ? { name: view.entry.name, html: B.keepHtml(view.entry, { t: B.t }) } : null;
+      const view = B.bookModel(book, { ...B.viewOptions(k.key), loreFor: (key, b) => B.loreOf(key, b, { party: true }), isGM: false, selected: k.key });
+      return view.entry ? { key: k.key, name: view.entry.name, html: B.keepHtml(view.entry, { t: B.t }) } : null;
     }).filter(Boolean);
+  };
+  /**
+   * 0.63.0, the owner: the book's journal opens the book itself, as the Bestiary button does (shut on its cover); a link
+   * to one of its pages opens the book at that creature. Its pages stay in the journal for links and search.
+   */
+  B.BOOK_SHEET = `${B.ID}.BookSheet`;
+  B.registerBookSheet = () => {
+    const Base = foundry.applications?.api?.DocumentSheetV2;
+    const DSC = foundry.applications?.apps?.DocumentSheetConfig ?? globalThis.DocumentSheetConfig;
+    if (!Base || !DSC?.registerSheet) return;
+    class BookSheet extends Base {
+      render(options = {}, _options = {}) {
+        if (typeof options === "boolean") options = { ..._options, force: options };
+        if (!options.force) return Promise.resolve(this);
+        const page = options.pageId ? this.document.pages?.get?.(options.pageId) : null;
+        const key = page?.flags?.[B.ID]?.key ?? null;
+        B.open(key && B.getBook().kinds?.[key] ? { key } : {});
+        return Promise.resolve(this);
+      }
+    }
+    DSC.registerSheet(JournalEntry, B.ID, BookSheet, { label: "BESTIARY.Keep.Sheet", makeDefault: false });
   };
   B.open = ({ key = null } = {}) => {
     B.offerLook?.().catch?.((err) => B.warn("look offer", err));
@@ -1143,6 +1165,8 @@ globalThis.Bestiary ??= {};
     else if (!instance.rendered) instance.shut = true;
     instance.render({ force: true }); return instance;
   };
+  /** 0.63.0: the book open on its Look page, for the GM (Book covers' Make your own). */
+  B.openLook = () => { const app = B.open(); app.tab = "look"; app.shut = false; app.leaf = 0; app.drawer = false; app.render({ force: true }); return app; };
   /** The key's press: open the book, or shut it when it is open. */
   B.toggle = () => { if (instance?.rendered) instance.close(); else B.open(); };
   /** A token's page from the B key: shut when that page is already open, else open on it (D-BE2). */

@@ -216,4 +216,21 @@ globalThis.Bestiary ??= {};
     // One name alone needs no count: "by Leif".
     return list.length === 1 ? list[0][0] : list.map(([n, c]) => `${n} ${B.countWord(c, t)}`).join(", ");
   };
+  /**
+   * 0.63.0: how the kept journal's pages move to the pages the party may read now. have: [{ id, key, name, html, sort }]
+   * (pages with no key, from before 0.63.0, are dropped and written again); want: [{ key, name, html }] in the book's order.
+   * Returns { add, change: [{ id, ... }], drop: [ids] }, untouched pages left out. Pure.
+   */
+  B.keepPlan = (have = [], want = []) => {
+    const byKey = new Map(have.filter((p) => p.key).map((p) => [p.key, p]));
+    const add = [], change = [], keep = new Set();
+    want.forEach((w, i) => {
+      const sort = (i + 1) * 100, old = byKey.get(w.key);
+      if (!old || keep.has(old.id)) { add.push({ ...w, sort }); return; }
+      keep.add(old.id);
+      if (old.name !== w.name || old.html !== w.html || old.sort !== sort) change.push({ ...w, id: old.id, sort });
+    });
+    return { add, change, drop: have.filter((p) => !keep.has(p.id)).map((p) => p.id) };
+  };
+
 })();
