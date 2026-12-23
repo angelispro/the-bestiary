@@ -51,15 +51,17 @@ globalThis.Bestiary ??= {};
     const lk = game.modules?.get?.("the-lorekeeper")?.active ? globalThis.Lorekeeper : null;
     const want = B.loreBookId({ lorekeeper: lk, campaign: B.campaignOf(game.world?.id ?? "", game.world?.title ?? "") });
     if (!want) return null;
-    if (loreMemo?.id !== want) loreMemo = { id: want, map: (async () => {
+    // 0.63.1: the memo is made before the read starts; with neither module installed the read finishes at once, before
+    // an assignment around it would have landed (it threw "Cannot set properties of null").
+    if (loreMemo?.id !== want) { const memo = loreMemo = { id: want }; memo.map = (async () => {
       const read = async (url) => { try { const res = await fetch(url, { cache: "no-store" }); return res.ok ? B.parseEntries(await res.text()).entries : []; } catch { return []; } };
       const own = game.modules?.get?.("the-lorekeeper") ? await read(`modules/the-lorekeeper/data/monsters-${want}.json`) : [];
       const ex = game.modules?.get?.("the-lorekeeper-examples") ? await read(`modules/the-lorekeeper-examples/data/monsters-${want}.json`) : [];
       // In Lorekeeper's order: the campaign's creatures first, then the module's own; the campaign's telling stands.
       const map = B.mergeBookEntries(ex, own, ex);
-      loreMemo.done = map;
+      memo.done = map;
       return map;
-    })() };
+    })(); }
     return loreMemo.map;
   };
   /**
@@ -1026,7 +1028,7 @@ globalThis.Bestiary ??= {};
    */
   B.ownerOf = (actor) => {
     if (!actor) return null;
-    // In another shape, a character is still that character: the bear's blow is Leif's.
+    // In another shape, a character is still that character: the bear's blow is Erling's.
     const was = B.inShape(actor) ? game.actors?.get?.(actor.flags?.dnd5e?.originalActor ?? actor.getFlag?.("dnd5e", "originalActor")) : null;
     if (was && was !== actor) return B.ownerOf(was);
     if (actor.type === "character") return actor;

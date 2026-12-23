@@ -129,7 +129,7 @@ globalThis.Bestiary ??= {};
           label: labels.damage?.[type] ?? type.charAt(0).toUpperCase() + type.slice(1), how: v.how, word: t(`BESTIARY.Struck.${v.how}`),
           title: t("BESTIARY.Struck.Hint", { name: v.byName || t("BESTIARY.Deeds.Nobody"), when: when(v.at) }) }))
           .sort((a, b) => B.STRUCK_ORDER.indexOf(a.how) - B.STRUCK_ORDER.indexOf(b.how) || a.label.localeCompare(b.label)) : [],
-        // 0.57.4: each blow's own signer and day under the vessels ("Fire: shown by Leif Luta, Dec 6"), one line per
+        // 0.57.4: each blow's own signer and day under the vessels ("Fire: shown by Erling Luta, Dec 6"), one line per
         // hunter and day, so no line on the page reads as another's source.
         struckBy: shown(k) && k.struck ? B.struckSources(k.struck, { label: (type) => labels.damage?.[type] ?? type.charAt(0).toUpperCase() + type.slice(1),
           when, t, nobody: t("BESTIARY.Deeds.Nobody") }) : [],

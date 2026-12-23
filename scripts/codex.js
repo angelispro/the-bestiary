@@ -208,12 +208,12 @@ globalThis.Bestiary ??= {};
   B.countWord = (n, t = (k) => k) => { const v = Math.floor(Number(n) || 0); return v >= 1 && v <= 12 ? t(`BESTIARY.Num.${v}`) : String(v); };
   /** "once", "twice", "three times", "14 times". */
   B.timesWord = (n, t = (k) => k) => { const v = Math.floor(Number(n) || 0); return v === 1 ? t("BESTIARY.Num.Once") : v === 2 ? t("BESTIARY.Num.Twice") : t("BESTIARY.Num.Times", { n: B.countWord(v, t) }); };
-  /** "by Mara five, Ismark two, Leif one": who did a thing and how often, most often first. */
+  /** "by Mara five, Ismark two, Erling one": who did a thing and how often, most often first. */
   B.whoWords = (rows = [], field = "byName", { unknown = "?", t = (k) => k } = {}) => {
     const counts = new Map();
     for (const r of rows) { const n = String(r?.[field] || "").trim() || unknown; counts.set(n, (counts.get(n) ?? 0) + 1); }
     const list = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-    // One name alone needs no count: "by Leif".
+    // One name alone needs no count: "by Erling".
     return list.length === 1 ? list[0][0] : list.map(([n, c]) => `${n} ${B.countWord(c, t)}`).join(", ");
   };
   /**

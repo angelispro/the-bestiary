@@ -127,7 +127,9 @@ globalThis.Bestiary ??= {};
     warn("failed", err);
     if (failedOnce || !game.user?.isGM) return;
     failedOnce = true;
-    ui.notifications?.warn?.(B.t("BESTIARY.Vault.Failed"), { permanent: true });
+    // 0.63.1: when the book was already moved, the setting holds only the safe copy, so nothing leaks; say that instead.
+    const safe = !!raw("book")?.safe;
+    ui.notifications?.warn?.(B.t(safe ? "BESTIARY.Vault.Unreached" : "BESTIARY.Vault.Failed"), { permanent: true });
   };
 
   /** Saves the book. On a GM's screen with the vault: the whole book to the vault, the safe copy to the setting. */
@@ -235,9 +237,12 @@ globalThis.Bestiary ??= {};
   // not at setup: a heavy world can take longer than that to get from setup to ready (seen in the live check, 2026-12-12).
   Hooks.once("ready", () => {
     if (!game.user?.isGM) return;
-    // Never hold the book for ever: a vault that has not answered in 30 seconds is treated as missing.
-    const timer = setTimeout(() => { if (state === "loading") { state = "off"; tellFailure(new Error("the vault did not answer")); } finish(); }, 30000);
-    B.vaultBoot().catch(tellFailure).finally(() => clearTimeout(timer));
+    // Never hold the book for ever: after 30 seconds the book opens from the safe copy and the vault is read when it answers.
+    // 0.63.1: a heavy world on a hosted server can take longer than that, so the GM is warned only if the vault has still
+    // not answered after three minutes, or really fails; a late answer fills the book in as before.
+    const soft = setTimeout(() => { if (state === "loading") warn("slow", new Error("the vault has not answered in 30 seconds")); finish(); }, B.VAULT_SOFT_MS ?? 30000);
+    const hard = setTimeout(() => { if (state === "loading") { state = "off"; tellFailure(new Error("the vault did not answer in three minutes")); } }, B.VAULT_HARD_MS ?? 180000);
+    B.vaultBoot().catch(tellFailure).finally(() => { clearTimeout(soft); clearTimeout(hard); });
   });
   Hooks.on("updateSetting", (setting) => {
     if (setting?.key === `${B.ID}.book`) otherSaved("book").catch(tellFailure);

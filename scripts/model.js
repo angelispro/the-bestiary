@@ -768,7 +768,7 @@ globalThis.Bestiary ??= {};
     .filter((k) => isGM || B.partySees(k))
     .sort((a, b) => { const ga = B.groupWord(a.group), gb = B.groupWord(b.group); return (ga === gb ? 0 : ga === "unknown" ? 1 : gb === "unknown" ? -1 : ga.localeCompare(gb)) || String(a.alias || a.name).localeCompare(String(b.alias || b.name)); });
 
-  /** "Leif ×2, Astrid": who did a thing, most often first. */
+  /** "Erling ×2, Astrid": who did a thing, most often first. */
   B.whoList = (rows = [], field = "byName", { unknown = "?" } = {}) => {
     const counts = new Map();
     for (const r of rows) { const n = String(r?.[field] || "").trim() || unknown; counts.set(n, (counts.get(n) ?? 0) + 1); }

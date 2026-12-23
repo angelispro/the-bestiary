@@ -59,7 +59,7 @@ The full list is in [docs/features.md](docs/features.md).
   - The first time the active GM opens the world on 0.58.0, the book moves itself: the vault is written and checked
     first, then the setting is cut down to the safe copy. A second GM reads the vault again whenever the book changes.
   - The vault needs a GM whose role may upload and browse files (Foundry's default). Without that, the book works as
-    before, whole in the setting, and the GM is warned once.
+    before, whole in the setting, and the GM is warned once. A vault that is only slow (a heavy world) is waited for up to three minutes before the GM is warned, and once the book was moved the warning says the secrets are still safe.
   - What it cannot hide: Foundry also sends every actor, token, journal and chat message (GM whispers too) to every
     player. A mystery's own sheet, with its real name and art, is still readable there, and so is anything another
     module puts in a whisper. A player who opens the browser console can read those. Keep real secrets out of sheets

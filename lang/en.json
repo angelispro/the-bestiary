@@ -783,6 +783,7 @@
   "BESTIARY.Error.Write": "The book could not be saved. Try again; the console says why.",
   "BESTIARY.Error.Action": "That did not work. Try again; the console says why.",
   "BESTIARY.Vault.Failed": "Bestiary could not use the GM vault, so the whole book, secrets included, stays in a world setting players' browsers can read. A Gamemaster with file upload and browse rights fixes this; see the README.",
+  "BESTIARY.Vault.Unreached": "Bestiary could not reach its GM vault on this screen, so the book's secrets (real names behind mysteries, hidden pages, GM notes) are not shown here. They are still safe in the vault and players see nothing new. Reload to try again; if this keeps happening, check that a Gamemaster may upload and browse files.",
   "BESTIARY.Vault.Moved": "Bestiary moved the book's secrets (real names behind mysteries, hidden pages, GM notes) into the GM vault. Players' browsers now get only what they may see.",
   "BESTIARY.Vault.Missing": "Bestiary could not find its GM vault file, so the book's secrets (real names behind mysteries, hidden pages, GM notes) are missing on this screen. Check worlds/<world>/kit-vault/ on the server.",
   "BESTIARY.Vault.RelayOff": "Bestiary cannot use the GM vault on this screen, so your changes to the book go to the other GM over a channel players' browsers can read. Give this Gamemaster file upload and browse rights to keep them private.",
