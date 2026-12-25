@@ -9,7 +9,8 @@
   },
   "authors": [
     {
-      "name": "Zach"
+      "name": "angelispro",
+      "url": "https://github.com/angelispro"
     }
   ],
   "relationships": {
@@ -59,6 +60,7 @@
   "readme": "README.md",
   "url": "https://github.com/angelispro/the-bestiary",
   "bugs": "https://github.com/angelispro/the-bestiary/issues",
+  "changelog": "https://github.com/angelispro/the-bestiary/blob/main/CHANGELOG.md",
   "manifest": "https://github.com/angelispro/the-bestiary/releases/latest/download/module.json",
   "download": "https://github.com/angelispro/the-bestiary/releases/download/v0.64.2/the-bestiary.zip"
 }
