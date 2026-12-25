@@ -475,6 +475,8 @@ globalThis.Bestiary ??= {};
    */
   let audio = null; const lastPlayed = new Map();
   const ear = () => {
+    // 0.63.2: Foundry's own interface sound engine when it is up; starting a second one froze the screen for a fifth of a second.
+    if (!audio && globalThis.game?.audio?.interface?.createGain) audio = game.audio.interface;
     if (!audio) { const A = globalThis.AudioContext ?? globalThis.webkitAudioContext; if (!A) return null; audio = new A(); }
     if (audio.state === "suspended") audio.resume?.().catch?.(() => {});
     return audio;

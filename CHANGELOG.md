@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.64.2 (public beta)
+
+From 0.64.1, a reload is enough.
+
+- **The book's first sound no longer freezes the screen.** It plays through Foundry's own sound engine instead of starting a second one.
+
 ## 0.64.1 (public beta)
 
 A reload is enough from 0.64.0.
