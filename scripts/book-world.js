@@ -868,7 +868,7 @@ globalThis.Bestiary ??= {};
     try {
       const words = L.bandWordsNow?.() ?? null;
       const lk = (s) => game.i18n?.localize?.(s) ?? s;
-      const dcs = L.faceDcs && L.dcsSetting ? L.faceDcs(L.getRecord?.() ?? null, key, L.dcsSetting()) : (L.dcsSetting?.() ?? null);
+      const dcs = L.faceDcs && L.dcsSetting ? L.faceDcs((L.readRecord ?? L.getRecord)?.() ?? null, key, L.dcsSetting()) : (L.dcsSetting?.() ?? null);
       for (const b of B.BANDS) {
         const lb = B.TO_LOREKEEPER[b];
         const name = L.bandName ? L.bandName(lb, { kind: "Beasts", words, t: lk }) : (words?.beasts?.[lb] || words?.people?.[lb] || lk(`LOREKEEPER.Tier.${lb}`));

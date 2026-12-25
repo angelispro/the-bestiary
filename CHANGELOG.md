@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.64.3 (public beta)
+
+From 0.64.1, a reload is enough.
+
+- **Quicker turns with Lorekeeper on.** Marking the turn panel reads Lorekeeper's shared casebook copy (Lorekeeper 1.83.1 or newer) instead of copying the whole casebook each time.
+
 ## 0.64.2 (public beta)
 
 From 0.64.1, a reload is enough.
