@@ -184,7 +184,7 @@ globalThis.Bestiary ??= {};
       for (const l of b.lore ?? []) out.push(`<p><em>${x(l)}</em></p>`);
       if (b.signer) out.push(`<p style="text-align:right">${x(b.signer)}</p>`);
     }
-    if (e.struck?.length) out.push(`<h3>${x(t("BESTIARY.Struck.Title"))}</h3><p>${e.struck.map((s) => `${x(s.label)}: ${x(s.word)}`).join(", ")}</p>`);
+    if (e.struck?.length) out.push(`<h3>${x(t("BESTIARY.Struck.Title"))}</h3><p>${e.struck.map((s) => `${x(s.label)}: ${x(s.word)}`).join(", ")}</p>`); for (const [head, line] of B.fightLines?.(e, t) ?? []) out.push(`<h3>${x(head)}</h3><p>${x(line)}</p>`);
     if (e.notes?.length) {
       out.push(`<h3>${x(t("BESTIARY.Notes.Title"))}</h3>`);
       for (const n of e.notes) out.push(`<blockquote><p>${x(n.text)}</p><p><em>${x(n.byName)}${n.when ? `, ${x(n.when)}` : ""}${n.stamp ? `. ${x(n.stamp)}` : ""}</em></p></blockquote>`);
@@ -271,14 +271,14 @@ globalThis.Bestiary ??= {};
     if (!book.kinds[key]) {
       // A new sheet with a name the book already has folds into that page on its own.
       const twin = sheet?.name ? B.kindNamed(book, sheet.name) : null;
-      if (twin && twin.key !== key) { book.same ??= {}; book.same[key] = twin.key; twin.keys ??= [twin.key]; if (!twin.keys.includes(key)) twin.keys.push(key); return twin; }
+      if (twin && twin.key !== key) { book.same ??= {}; book.same[key] = twin.key; twin.keys ??= [twin.key]; if (!twin.keys.includes(key)) twin.keys.push(key); return B.fillBlanks(twin, sheet); }
       book.kinds[key] = { key, keys: [key], name: sheet?.name ?? "", img: sheet?.img ?? null, picture: null, group: sheet?.group ?? "unknown", size: sheet?.size ?? null, alias: "",
         first: null, meetings: [], bands: {}, slain: [], fell: [], notes: [], lore: {}, tale: "", mystery: false, hidden: false, rumour, added: now, ...(unmet ? { unmet: true } : {}) };
       return book.kinds[key];
     }
     const k = book.kinds[key];
     if (sheet && (from == null || from === k.key)) { if (sheet.name) k.name = sheet.name; if (sheet.img) k.img = sheet.img; if (sheet.group) k.group = sheet.group; if (sheet.size) k.size = sheet.size; }
-    return k;
+    return B.fillBlanks(k, sheet);
   };
 
   // ---- What the party may know: ONE rule for every view, card, page and moment the table sees ----
@@ -525,6 +525,7 @@ globalThis.Bestiary ??= {};
         for (const r of op.pages ?? []) { const k = next.kinds[B.resolveKey(next, r?.key)]; if (k && r.lore && typeof r.lore === "object") { k.lore = r.lore; k.changed = now; } }
         break;
       }
+      case "fight": B.putFights(op.pages, (kk) => next.kinds[B.resolveKey(next, kk)], now); break; case "facts": B.putFacts(op.pages, (kk) => next.kinds[B.resolveKey(next, kk)]); break;
       case "mystery": { const k = next.kinds[key]; if (k) { k.mystery = !!op.on; k.mysteryAuto = !!op.on && !!op.auto; } break; }
       case "shadow": { const k = next.kinds[key]; if (k) k.shadow = String(op.img ?? "").trim() || null; break; }
       case "hide": { const k = next.kinds[key]; if (k) k.hidden = !!op.on; break; }
@@ -567,8 +568,8 @@ globalThis.Bestiary ??= {};
     else if (into.first && !into.first.by && from.first?.by) into.first.by = from.first.by;
     into.lore ??= {};
     for (const b of B.BANDS) { const have = into.lore[b] ?? [], more = (from.lore?.[b] ?? []).filter((l) => !have.includes(l)); if (more.length) into.lore[b] = [...have, ...more]; }
-    into.tale ||= from.tale ?? "";
-    if (from.struck) { into.struck ??= {}; for (const [type, v] of Object.entries(from.struck)) into.struck[type] ??= v; }
+    into.tale ||= from.tale ?? ""; if (!into.facts && from.facts) into.facts = from.facts;
+    if (from.struck) { into.struck ??= {}; for (const [type, v] of Object.entries(from.struck)) into.struck[type] ??= v; } if (from.did || from.tried) B.mergeFights(into, from);
     if (from.escaped?.length) {
       into.escaped ??= [];
       for (const e of from.escaped) { const same = e.combat ? into.escaped.find((x) => x.combat === e.combat) : null; if (same) same.count = Math.max(Number(same.count) || 1, Number(e.count) || 1); else into.escaped.push({ ...e }); }
@@ -647,7 +648,7 @@ globalThis.Bestiary ??= {};
   };
   /** Whether a page holds nothing a read did not give it: no meeting, band, deed, note, mark or name of the party's. Pure. */
   B.pageIsBare = (k) => !!k && !k.first && !(k.meetings ?? []).length && !Object.keys(k.bands ?? {}).length && !(k.slain ?? []).length && !(k.fell ?? []).length
-    && !(k.notes ?? []).length && !(k.escaped ?? []).length && !(k.shapes ?? []).length && !k.heard && !Object.keys(k.struck ?? {}).length && !k.wound && !k.wanted
+    && !(k.notes ?? []).length && !(k.escaped ?? []).length && !(k.shapes ?? []).length && !k.heard && !Object.keys(k.struck ?? {}).length && !Object.keys(k.did ?? {}).length && !Object.keys(k.tried ?? {}).length && !k.wound && !k.wanted
     && !k.alias && !k.picture && !k.gmNote;
   /** The bands taking back `b` removes: it and every deeper band held. Pure. */
   B.bandsTakenBack = (k, b) => B.BANDS.slice(B.BANDS.indexOf(b)).filter((x) => k?.bands?.[x]);

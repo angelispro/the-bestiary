@@ -983,6 +983,19 @@ li.combatant:has(> .bk-trk-tell) { flex-wrap: wrap; }
 .the-bestiary .bk-cx .bk-p-open-note { font-size: 13.5px; font-style: italic; color: var(--bk-dim); }
 .the-bestiary .bk-cx .bk-struck { margin-top: 4px; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
 .the-bestiary .bk-cx .bk-struck .bk-chip { height: 58px; }
+/* 0.65.0: what it did to us (a tile an attack) and what we tried on it (two columns) */
+.the-bestiary .bk-cx .bk-did { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 5px; }
+.the-bestiary .bk-cx .bk-did-one { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 5px 6px; border: 1px solid var(--bk-rule); background: color-mix(in srgb, var(--bk-ink) 4%, transparent); text-align: center; }
+.the-bestiary .bk-cx .bk-did-one svg { fill: none; stroke: var(--bk-accent); stroke-linecap: round; stroke-linejoin: round; }
+.the-bestiary .bk-cx .bk-did-pic { width: 28px; height: 28px; stroke-width: 1.8; }
+.the-bestiary .bk-cx .bk-did-tally { height: 16px; max-width: 100%; stroke-width: 2; }
+.the-bestiary .bk-cx .bk-did-one b, .the-bestiary .bk-cx .bk-tried > div > b { font-family: var(--bk-display); font-weight: 400; font-size: 16.5px; line-height: 1.15; overflow-wrap: anywhere; }
+.the-bestiary .bk-cx .bk-did-one span { font-size: 14px; }
+.the-bestiary .bk-cx :is(.bk-did, .bk-tried) small { font-size: 13.5px; font-style: italic; line-height: 1.2; color: var(--bk-dim); overflow-wrap: anywhere; }
+.the-bestiary .bk-cx .bk-tried { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 4px; }
+.the-bestiary .bk-cx .bk-tried > div > b { display: block; padding-bottom: 2px; margin-bottom: 4px; border-bottom: 1px solid var(--bk-rule); }
+.the-bestiary .bk-cx .bk-tried p { margin: 0 0 4px; line-height: 1.2; }
+.the-bestiary .bk-cx .bk-tried p small { display: block; }
 
 /* the plate: the left page of a creature's spread */
 .the-bestiary .bk-cx .bk-p-plate { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 5px; }
@@ -1452,3 +1465,24 @@ details.bk-help > .bk-help-full { display: block; margin-top: 4px; }
 .bk-cv-own li b { color: #d3ae5e; }
 .bk-cv-buttons { display: flex; gap: 10px; }
 .bk-cv-buttons button { border-radius: 6px; font-size: 13.5px; padding: 7px 14px; }
+
+/* 0.65.0: the slip beside a player's target */
+.the-bestiary.bk-slip { position: fixed; z-index: 60; box-sizing: border-box; width: 236px; padding: 11px 14px 11px; border: 1px solid var(--bk-dash); background: #efe3c6 var(--bk-img-paper) 0 0/700px; color: var(--bk-ink); font: 16px/1.28 var(--bk-print); box-shadow: 0 8px 24px rgba(0,0,0,.65); animation: bkSlipIn .16s ease-out both; }
+.the-bestiary.bk-slip::before { content: ""; position: absolute; left: -7px; top: calc(var(--bk-slip-tail, 50%) - 7px); width: 12px; height: 12px; rotate: 45deg; border: 1px solid var(--bk-dash); border-width: 0 0 1px 1px; background: #efe3c6 var(--bk-img-paper) 0 0/700px; }
+.the-bestiary.bk-slip.left::before { left: auto; right: -7px; border-width: 1px 1px 0 0; }
+.the-bestiary.bk-slip.bk-night, .the-bestiary.bk-slip.bk-night::before { background-color: #1b1a1c; }
+.the-bestiary.bk-slip header { display: flex; align-items: flex-start; gap: 6px; }
+.the-bestiary.bk-slip button { width: auto; height: auto; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; color: var(--bk-title, var(--bk-accent)); --button-text-color: var(--bk-title, var(--bk-accent)); }
+.the-bestiary.bk-slip .bk-slip-name { flex: 1; justify-content: flex-start; font: 400 22px/1.1 var(--bk-display); text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.the-bestiary.bk-slip .bk-slip-name:hover { text-decoration: underline; }
+.the-bestiary.bk-slip .bk-slip-x { flex: none; width: 24px; height: 24px; margin: -4px -7px 0 0; justify-content: center; font-size: 19px; line-height: 1; color: var(--bk-dim); --button-text-color: var(--bk-dim); }
+.the-bestiary.bk-slip button:focus-visible { outline: 2px solid var(--bk-accent); outline-offset: 2px; }
+.the-bestiary.bk-slip .bk-slip-seals { display: flex; align-items: center; gap: 5px; margin: 4px 0 6px; }
+.the-bestiary.bk-slip .bk-slip-seals i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--bk-dim); color: var(--bk-dim); font: 400 11px/1 "IM Fell English SC", Georgia, serif; }
+.the-bestiary.bk-slip .bk-slip-seals i:not(.off) { border-color: transparent; color: #f3ecd8; }
+.the-bestiary.bk-slip .bk-slip-seals .folk { background: var(--bk-folk); } .the-bestiary.bk-slip .bk-slip-seals .hunters { background: var(--bk-hunters); } .the-bestiary.bk-slip .bk-slip-seals .few { background: var(--bk-few); }
+.the-bestiary.bk-slip.bk-night .bk-slip-seals i:not(.off) { color: #1d1a17; }
+.the-bestiary.bk-slip em, .the-bestiary.bk-slip .dim { font-style: italic; font-size: 14.5px; color: var(--bk-dim); }
+.the-bestiary.bk-slip p { margin: 2px 0; } .the-bestiary.bk-slip p b { font-weight: 600; }
+@keyframes bkSlipIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .the-bestiary.bk-slip { animation: none; } }

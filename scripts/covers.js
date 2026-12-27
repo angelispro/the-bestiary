@@ -73,3 +73,60 @@ globalThis.Bestiary ??= {};
   B.registerCovers = () => game.settings.registerMenu(B.ID, "covers", { name: "BESTIARY.Covers.Title", label: "BESTIARY.Covers.Open",
     hint: "BESTIARY.Covers.Hint", icon: "fa-solid fa-book", type: BookCovers, restricted: true });
 })();
+
+// 0.65.0, the owner's pick A: a player who targets a creature in a fight gets a slip of the book's paper beside it, with what
+// the party already knows. On that player's screen only; it goes with the target, and its cross puts it away.
+(() => {
+  const B = globalThis.Bestiary;
+  let slip = null, token = null;
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  B.dropSlip = () => { slip?.remove(); slip = null; token = null; };
+  B.slipHtml = (v, t = (k) => k) => `<header><button type="button" class="bk-slip-name" data-slip="open" title="${esc(t("BESTIARY.Slip.Open"))}">${esc(v.name)}</button>`
+    + `<button type="button" class="bk-slip-x" data-slip="shut" aria-label="${esc(t("BESTIARY.Slip.Shut"))}">\u00d7</button></header>`
+    + `<div class="bk-slip-seals">${v.seals.map((s) => `<i class="${s.held ? s.id : "off"}">${esc(s.numeral)}</i>`).join("")}${v.wound ? `<em>${esc(v.wound)}</em>` : ""}</div>`
+    + v.lines.map((l) => `<p>${esc(l)}</p>`).join("") + v.told.map((r) => `<p><b>${esc(r.word)}</b> ${esc(r.text)}</p>`).join("")
+    + (v.locked ? `<p class="dim">${esc(v.locked)}</p>` : "");
+  /** Beside the token, on the side with room, kept on the screen. */
+  B.placeSlip = () => {
+    if (!slip) return;
+    if (!token || token.destroyed || !token.isVisible) { B.dropSlip(); return; }
+    // The stage's own numbers: Foundry says it panned before the map is drawn there, so its drawn place is one step old.
+    const S = canvas.stage, at = (x, y) => ({ x: (x - S.pivot.x) * S.scale.x + S.position.x, y: (y - S.pivot.y) * S.scale.y + S.position.y }), a = at(token.x, token.y), b = at(token.x + token.w, token.y + token.h);
+    const w = slip.offsetWidth, h = slip.offsetHeight, gap = 18, right = b.x + gap + w <= innerWidth - 8 - (globalThis.ui?.sidebar?.element?.offsetWidth ?? 0);
+    const left = right ? b.x + gap : a.x - gap - w, top = Math.max(8, Math.min(innerHeight - h - 8, (a.y + b.y) / 2 - h / 2));
+    slip.classList.toggle("left", !right);
+    slip.style.left = `${Math.max(8, left)}px`; slip.style.top = `${top}px`;
+    slip.style.setProperty("--bk-slip-tail", `${Math.max(14, Math.min(h - 14, (a.y + b.y) / 2 - top))}px`);
+  };
+  const draw = () => {
+    if (!token) return;
+    const book = B.getBook(), key = B.tokenKey(token.document), k = key ? book.kinds?.[B.resolveKey(book, key)] : null;
+    if (!k?.first || !B.partySees(k) || k.mystery) { B.dropSlip(); return; }
+    const view = B.slipView(B.bookModel(book, { ...B.viewOptions(k.key), isGM: false, viewerId: game.user?.id ?? null, selected: k.key }).entry, B.t);
+    if (!view) { B.dropSlip(); return; }
+    if (!slip) {
+      slip = document.createElement("aside"); slip.className = "the-bestiary bk-slip";
+      slip.addEventListener("click", (ev) => { const what = ev.target.closest("[data-slip]")?.dataset.slip; if (what === "shut") B.dropSlip(); else if (what === "open") B.open({ key: slip.dataset.key }); });
+      document.body.append(slip);
+    }
+    slip.dataset.key = k.key; slip.innerHTML = B.slipHtml(view, B.t);
+    B.applyLook(slip, B.setting("look") ?? {}); B.placeSlip();
+  };
+  /** Only the player's own target, and only one: a spell over a crowd is not a question about one creature. */
+  B.slipFor = (user) => {
+    if (user !== game.user || game.user?.isGM) return;
+    const targets = [...(game.user.targets ?? [])], one = targets.length === 1 ? targets[0] : null;
+    if (!one || B.setting("slip") === false || !B.fightOf(one.actor).combat?.started) { B.dropSlip(); return; }
+    if (one === token) return;
+    B.dropSlip(); token = one; draw();
+  };
+  let soon = null;
+  if (globalThis.document) {
+    Hooks.on("targetToken", (user) => { clearTimeout(soon); soon = setTimeout(() => { try { B.slipFor(user); } catch (err) { B.warn("slip", err); } }, 60); });
+    Hooks.on("canvasPan", () => B.placeSlip());
+    Hooks.on("refreshToken", (t) => { if (t === token) B.placeSlip(); });
+    Hooks.on("updateSetting", (doc) => { if (token && (doc?.key === `${B.ID}.book` || doc?.key === `${B.ID}.look`)) { try { draw(); } catch (err) { B.warn("slip", err); } } });
+    for (const hook of ["canvasTearDown", "deleteCombat"]) Hooks.on(hook, () => B.dropSlip());
+    Hooks.on("deleteToken", (doc) => { if (doc === token?.document) B.dropSlip(); });
+  }
+})();

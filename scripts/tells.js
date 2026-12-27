@@ -9,7 +9,36 @@ globalThis.Bestiary ??= {};
    * A player tries to recall a locked band (E7). With Lorekeeper on and the creature on the map, its Size Up does the
    * reading; otherwise the character rolls the creature's knowledge skill against the band's DC, once a session.
    */
-  const recallTried = new Set();
+  // 0.63.4: a try is kept in the world (setting "tries"), so a reload does not give it back. It counts for the session: 12 hours,
+  // or until Lorekeeper counts a new one. A try whose roll the GM never saw is not kept.
+  B.TRY_HOURS = 12;
+  /** Whether a kept try still stands. Pure. */
+  B.tryStands = (row, { session = null, now = Date.now() } = {}) => {
+    const age = now - Number(row?.at); if (!(age > -60000 && age < B.TRY_HOURS * 3600000)) return false;
+    return row.n == null || session == null || row.n === session;
+  };
+  const triesKept = () => { const v = B.setting("tries"); return v && typeof v === "object" ? v : {}; };
+  B.triedNow = (id) => B.tryStands(triesKept()[id], { session: B.sessionNow?.() ?? null });
+  let tryQueue = Promise.resolve();
+  const writeTries = (change) => {
+    const run = tryQueue.then(() => {
+      const session = B.sessionNow?.() ?? null, was = triesKept();
+      const next = change(Object.fromEntries(Object.entries(was).filter(([, r]) => B.tryStands(r, { session }))), session);
+      return JSON.stringify(next) === JSON.stringify(was) ? null : game.settings.set(B.ID, "tries", next);
+    });
+    tryQueue = run.catch(() => {});
+    return run.then(() => true, (err) => { B.warn("tries", err); return false; });
+  };
+  /** The writing GM keeps a spent try. False when it could not be written. */
+  B.keepTry = (id) => writeTries((rows, n) => ({ ...rows, [id]: { at: Date.now(), n } }));
+  /** The GM took a read back: the characters who made it may try that page again. */
+  B.freeTries = (key, actorIds = []) => writeTries((rows) => Object.fromEntries(Object.entries(rows).filter(([id]) => { const p = id.split("|"); return !(p[1] === key && actorIds.includes(p.at(-1))); })));
+  B.recallId = (key, band, actorId) => `recall|${key}|${band}|${actorId}`;
+  B.autopsyId = (key, actorId) => `autopsy|${key}|${actorId}`;
+  /** This player's asks still on their way to the GM: a second press waits for the answer. */
+  const asked = new Map();
+  B.askPending = (id) => Date.now() - (asked.get(id) ?? -Infinity) < 10000;
+  B.markAsked = (id) => asked.set(id, Date.now());
   /** The skill a recall of this page rolls, read from its creature's sheet while the actor is in the world (0.43.0). */
   B.recallSkillOf = (k) => B.recallSkill(B.recallType(k, (k?.keys ?? [k?.key]).map((kk) => (kk ? actorOf(kk) : null)).find(Boolean) ?? null));
   B.tryRecall = async (key, band) => {
@@ -22,14 +51,14 @@ globalThis.Bestiary ??= {};
     }
     const actor = game.user?.character;
     if (!actor) { ui.notifications?.warn?.(B.t("BESTIARY.Recall.NoCharacter")); return false; }
-    const tried = `${key}|${band}|${actor.id}`;
-    if (recallTried.has(tried)) { ui.notifications?.info?.(B.t("BESTIARY.Recall.Tried", { name: actor.name })); return false; }
+    const tried = B.recallId(key, band, actor.id);
+    if (B.askPending(tried) || B.triedNow(tried)) { ui.notifications?.info?.(B.t("BESTIARY.Recall.Tried", { name: actor.name })); return false; }
     if (!game.users?.activeGM) { ui.notifications?.warn?.(B.t("BESTIARY.Notes.NoGM")); return false; }
     const skill = B.recallSkillOf(k), dc = B.recallDc(band, B.bandWords(key));
     let rolls = null;
     try { rolls = await actor.rollSkill?.({ skill }, { configure: false }); } catch (err) { B.warn("recall", err); }
     const roll = Array.isArray(rolls) ? rolls[0] : rolls; if (!roll) return false;
-    recallTried.add(tried);
+    B.markAsked(tried);
     // The roll's chat card goes with it (0.57.0), so the GM reads the total from the card Foundry made, not from this packet.
     const message = B.recallMessage(game.user?.id, skill)?.id ?? null;
     game.socket.emit(B.SOCKET, { type: "recall", key, band, total: Number(roll.total) || 0, dc, skill, message, userId: game.user?.id ?? null });
@@ -67,7 +96,7 @@ globalThis.Bestiary ??= {};
     }
     return null;
   };
-  /** One recall a session for each character, page and band, kept by the writing GM as well as by the player's client. */
+  /** Recalls the writing GM is reading now; one already spent this session is in the world's "tries" (0.63.4). */
   const recallHeard = new Set();
   B.recallHeard = recallHeard;
   /** The writer hears a recall: a miss is said to the player, a pass opens the band or asks the GM (E7). */
@@ -80,8 +109,8 @@ globalThis.Bestiary ??= {};
     // real name would have gone into a whisper, and a whisper reaches every screen.
     if (!k || k.bands?.[data.band] || !B.partySees(k)) return;
     const esc = foundry.utils.escapeHTML, words = B.bandWords(key), band = words[data.band]?.name ?? data.band;
-    const tried = `${key}|${data.band}|${actor.id}`;
-    if (recallHeard.has(tried)) return;
+    const tried = B.recallId(key, data.band, actor.id);
+    if (recallHeard.has(tried) || B.triedNow(tried)) return;
     // Held before the wait (0.57.2), so two packets at once cannot both be heard; let go again if no card turns up.
     recallHeard.add(tried);
     const total = await B.awaitRecallTotal(data, user, actor, B.recallSkillOf(k));
@@ -92,6 +121,8 @@ globalThis.Bestiary ??= {};
         content: `<div class="bk-recall-card"><p>${esc(B.t("BESTIARY.Recall.NoCard", { who: actor.name }))}</p></div>` });
       return;
     }
+    // The try is spent: kept in the world, then let go here (or held here, if it could not be kept).
+    if (await B.keepTry(tried)) recallHeard.delete(tried);
     const dc = B.recallDc(data.band, words), name = B.publicName(k, { t: B.t });
     const verdict = B.recallVerdict({ total, dc, mode });
     if (verdict === "open") { await B.op({ kind: "learn", key, band: data.band, by: actor.id, byName: actor.name, how: "roll", read: B.uid() }); return; }
@@ -223,8 +254,10 @@ globalThis.Bestiary ??= {};
           name: k.alias || k.name || "" }))}</p><ul>${what.map((w) => `<li>${esc(w)}</li>`).join("")}</ul><p class="hint">${esc(B.t("BESTIARY.Unread.Stays"))}</p>` });
       if (!ok) return false;
     }
+    const readers = B.BANDS.filter((b) => k.bands?.[b]?.read === read).map((b) => k.bands[b].by).filter(Boolean);
     const done = await B.op({ kind: "unread", key: resolved, read });
     if (done === false) return false;
+    if (readers.length) await B.freeTries(resolved, readers);
     await B.markReadTaken(read);
     return true;
   };

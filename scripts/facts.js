@@ -118,4 +118,105 @@ globalThis.Bestiary ??= {};
     if (spells.length) out.few.push(t("BESTIARY.Fact.Spells", { list: spells.join(", ") }));
     return out;
   };
+
+  // ---- 0.63.4: the facts kept in the book, so a page still reads when its sheet is gone ----
+  /** The sheet behind a page: the first of its sheets still in the world (its own, or one folded into it), or null. */
+  B.sheetActorOf = (k) => (k?.keys ?? [k?.key]).map((kk) => { const m = /^Actor\.(.+)$/.exec(String(kk ?? "")); return m ? game.actors?.get?.(m[1]) ?? null : null; }).find(Boolean) ?? null;
+  /** What the book keeps of a sheet: each band's lines, and apart from them the lines in numbers (`nums`). Null when it says nothing. */
+  B.keptFacts = (actor, { labels = {}, t = (k) => k } = {}) => {
+    const plain = B.factsOf(actor, { labels, t }), nums = B.factsOf(actor, { labels, t, numbers: true }).hunters.filter((l) => !plain.hunters.includes(l));
+    if (!B.BANDS.some((b) => plain[b].length)) return null;
+    return { ...plain, ...(nums.length ? { nums } : {}) };
+  };
+  /** A page's lines by band: from its sheet while one is in the world, else from what the book kept. */
+  B.factsFor = (k, { labels = {}, t = (x) => x, numbers = false } = {}) => {
+    const actor = B.sheetActorOf(k);
+    if (actor) return B.factsOf(actor, { labels, t, numbers });
+    const kept = k?.facts; if (!kept) return {};
+    return { folk: kept.folk ?? [], hunters: [...(kept.hunters ?? []), ...(numbers ? kept.nums ?? [] : [])], few: kept.few ?? [] };
+  };
+  /** The pages whose kept facts are missing (or, with `all`, out of date), as `{ key, facts, sheet }` rows for a "facts" op. */
+  B.factsDue = (book, { all = false } = {}) => {
+    // The players' copy is never filled in: the vault's whole book is (vault-book.js asks again once it is read).
+    if (book?.safe) return [];
+    const out = [], labels = B.labels();
+    for (const k of Object.values(book?.kinds ?? {})) {
+      if (k.facts && !all) continue;
+      const actor = B.sheetActorOf(k); if (!actor) continue;
+      const facts = B.keptFacts(actor, { labels, t: B.t }); if (!facts) continue;
+      const sheet = B.sheetOf(actor), bare = (!k.img && sheet.img) || (!k.size && sheet.size) || (B.groupWord(k.group) === "unknown" && B.groupWord(sheet.group) !== "unknown");
+      if (bare || JSON.stringify(facts) !== JSON.stringify(k.facts)) out.push({ key: k.key, facts, sheet });
+    }
+    return out;
+  };
+
+  // ── 0.65.0: what a fight showed, kept on the page: what the creature did to the party, and what the party tried on it ──
+  const slugOf = (name) => String(name ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+  /** The name of an attack or spell as the page says it: without the sheet's own note in brackets. Pure. */
+  B.deedName = (name) => String(name ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim().slice(0, 60);
+  const DEED_WORDS = [["bite", /\b(bite|fangs?|jaws?|beak|gore|devour|swallow)/i], ["claw", /\b(claws?|talons?|rend|rake|pincers?)/i], ["tail", /\b(tails?|tentacles?|whip|lash|vines?|tendrils?|constrict)/i],
+    ["breath", /\b(breath|spit|spray|flames?|fire)/i], ["eye", /\b(gaze|eyes?|stare|glare|charm|frightful|presence|fear|dominat)/i], ["slam", /\b(slam|fists?|hoo[fv]e?s?|stomp|unarmed|punch|trample|ram)\b/i]];
+  /** Which small picture an attack gets: by its name, else by what sort of item it is. Pure. */
+  B.deedPicture = (name, { type = "", ranged = false, attack = true } = {}) => DEED_WORDS.find(([, re]) => re.test(String(name ?? "")))?.[0]
+    ?? (type === "spell" ? "spell" : ranged ? "bow" : attack ? "blade" : "burst");
+  const count = (list, by, n) => { const has = list.find((x) => x.by === by); if (has) has.n += n; else if (list.length < 20) list.push({ by, n }); };
+  /** The most names a page keeps of each sort. */
+  B.FIGHT_ROWS = 24;
+  /** The "fight" op: `pages` are { key, did: [{ name, pic, by, n }], tried: [{ name, how: held|shook|never, by, n }] }. Only a new name is news. */
+  B.putFights = (pages, pageOf, now) => {
+    for (const p of pages ?? []) {
+      const k = pageOf(p?.key); if (!k) continue;
+      for (const side of ["did", "tried"]) for (const r of p[side] ?? []) {
+        const name = B.deedName(r?.name), id = slugOf(name), by = String(r?.by ?? "").slice(0, 100), n = Math.max(1, Math.min(99, Math.floor(Number(r?.n)) || 1));
+        if (!id || (side === "tried" && !["held", "shook", "never"].includes(r.how))) continue;
+        const rows = (k[side] ??= {});
+        if (!rows[id]) { if (Object.keys(rows).length >= B.FIGHT_ROWS) continue; rows[id] = side === "did" ? { name, pic: String(r.pic ?? "blade"), who: [], at: now } : { name, held: [], shook: [], at: now }; k.changed = now; }
+        const row = rows[id];
+        if (side === "did") count(row.who, by, n); else if (r.how === "never") row.never = true; else count(row[r.how], by, n);
+      }
+    }
+  };
+  /** Two pages made one: every count is added. */
+  B.mergeFights = (into, from) => {
+    const pages = [{ key: "x", did: Object.values(from?.did ?? {}).flatMap((r) => r.who.map((w) => ({ name: r.name, pic: r.pic, ...w }))),
+      tried: Object.values(from?.tried ?? {}).flatMap((r) => [...(r.never ? [{ name: r.name, how: "never" }] : []), ...["held", "shook"].flatMap((how) => r[how].map((w) => ({ name: r.name, how, ...w })))]) }];
+    const was = into.changed; B.putFights(pages, () => into, from?.changed ?? null); if (was) into.changed = was; else delete into.changed;
+  };
+  const sum = (list) => (list ?? []).reduce((a, w) => a + (Number(w.n) || 1), 0);
+  /** Tally strokes as one drawn path: every fifth crosses the four before it. Pure. */
+  B.strokes = (n) => { let d = "", x = 3; for (let i = 1; i <= n; i++) { if (i % 5 === 0) { d += `M${x - 29} 12L${x - 1} 4`; x += 5; } else { d += `M${x + 1} 2L${x} 14`; x += 7; } } return { d, w: x }; };
+  /** Both parts as the page draws them. Pure. */
+  B.fightView = (k, t = (x) => x) => {
+    const times = (n) => (n < 2 ? "" : n === 2 ? t("BESTIARY.Fight.Twice") : t("BESTIARY.Fight.Times", { count: n }));
+    const names = (list) => list.map((w) => w.by).filter(Boolean).join(", ");
+    const each = (list) => list.map((w) => [w.by, times(w.n)].filter(Boolean).join(" ")).filter(Boolean).join(", ");
+    const did = Object.values(k?.did ?? {}).map((r) => ({ name: r.name, pic: r.pic, n: sum(r.who), who: names(r.who), title: `${r.name}: ${each(r.who)}` }))
+      .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).map((r) => ({ ...r, ...(r.n <= 10 ? { tally: B.strokes(r.n) } : { times: times(r.n) }) }));
+    const col = (how) => Object.values(k?.tried ?? {}).filter((r) => r[how].length || (how === "shook" && r.never))
+      .map((r) => ({ name: r.name, n: sum(r[how]), by: how === "shook" && r.never ? t("BESTIARY.Fight.Never") : [names(r[how]), times(sum(r[how]))].filter(Boolean).join(", ") }))
+      .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+    const held = col("held"), shook = col("shook"), more = (list, max) => (list.length > max ? t("BESTIARY.Fight.More", { names: list.slice(max).map((r) => r.name).join(", ") }) : "");
+    return { did: did.slice(0, 6), didMore: more(did, 6), tried: held.length || shook.length ? { held: held.slice(0, 6), shook: shook.slice(0, 6), heldMore: more(held, 6), shookMore: more(shook, 6) } : null };
+  };
+  /**
+   * The slip beside a target: what the party already knows of it, cut to what fits a glance. `e` is the page's own entry as
+   * this viewer reads it, so nothing here can say more than the page. Null when there is nothing to say. Pure.
+   */
+  B.slipView = (e, t = (x) => x) => {
+    if (!e || e.unknown || e.heardOnly) return null;
+    const bands = e.bands ?? [], names = (list) => list.slice(0, 4).join(", ");
+    const lines = bands.filter((b) => b.held).flatMap((b, i) => (b.lines ?? []).slice(0, i ? 3 : 2)).slice(0, 7);
+    const told = [];
+    for (const [how, word] of [["deep", "Deep"], ["little", "Little"], ["nothing", "Nothing"]]) {
+      const types = (e.struck ?? []).filter((s) => s.how === how).map((s) => s.label);
+      if (types.length) told.push({ word: t(`BESTIARY.Slip.${word}`), text: names(types) });
+    }
+    for (const how of ["held", "shook"]) if (e.tried?.[how]?.length) told.push({ word: t(`BESTIARY.Fight.${how}`), text: names(e.tried[how].map((r) => r.name)) });
+    const next = bands.find((b) => !b.held);
+    return { name: e.name, seals: bands.map((b) => ({ id: b.id, numeral: b.numeral, held: b.held })), wound: e.wound?.seen ?? "", lines, told,
+      locked: next ? t("BESTIARY.Slip.Locked", { band: next.label }) : "" };
+  };
+  /** The same, in words, for the book as a journal: one line a part. Pure. */
+  B.fightLines = (e, t = (x) => x) => [...(e?.did?.length ? [[t("BESTIARY.Fight.Did"), e.did.map((r) => r.title).join("; ")]] : []),
+    ...(e?.tried ? ["held", "shook"].filter((h) => e.tried[h].length).map((h) => [t(`BESTIARY.Fight.${h}`), e.tried[h].map((r) => `${r.name}${r.by ? ` (${r.by})` : ""}`).join(", ")]) : [])];
 })();

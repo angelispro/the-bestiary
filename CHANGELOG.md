@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.66.0 (public beta)
+
+From 0.64.1, a reload is enough. The first two need midi-qol, and "Learn from blows" on.
+
+- **What it has done to us.** Each of a creature's attacks that hit a hero gets a small picture on its page, with a tally and the heroes it hit. A power with no attack roll is written when a hero fails the save.
+- **What we have tried on it.** The party's spells and powers that call for a save, in two columns: what took hold and what it shook off, and who tried. A condition the creature cannot suffer reads "never takes", once the party has seen it fail to take. No numbers.
+- **A quick look at your target.** A player who targets one creature in a fight sees a slip of the book beside it: what the party already knows, what bites deep, what it shook off. Only that player sees it, it goes with the target, and clicking the name opens the page. Each player can turn it off under "Show a slip beside your target".
+- Hidden creatures and creatures the party has not met write nothing. A mystery's page keeps it back from the players until you lift it.
+- The book saves these a few seconds after the blows, in one go, so a busy round is one save and not ten.
+- **Pages no longer go blank when a sheet is gone.** The book now keeps what each creature's sheet says. Delete the creature, or load your book into another world, and its page still reads. Bands the party has not earned stay in the GM vault. Pages whose creature is still in the world are filled in by themselves the next time the GM loads; one whose creature is already gone has nothing to read from.
+- **Imported pages come alive.** A page first made from a monster book or a file never showed its creature's facts, picture or type once the party met it. Now it does.
+- **One try is one try.** Try to recall and Examine it count once a session for each character, and a reload no longer gives the try back. The session is 12 hours, or until Lorekeeper counts a new one.
+- **A roll the GM could not see can be tried again.** The book said so, but the button refused until a reload.
+- When the GM takes back a band a roll opened, that character may try the page again.
+
 ## 0.64.3 (public beta)
 
 From 0.64.1, a reload is enough.

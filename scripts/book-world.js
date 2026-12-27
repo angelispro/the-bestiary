@@ -126,7 +126,7 @@ globalThis.Bestiary ??= {};
     if (pages.length) console.info(`${B.ID} | ${pages.length} pages given the monster book's newest notes`);
     return pages.length;
   };
-  const sessionNow = () => { try { return game.modules?.get?.("the-lorekeeper")?.active ? (globalThis.Lorekeeper?.sessionNumberNow?.() ?? null) : null; } catch { return null; } };
+  const sessionNow = B.sessionNow = () => { try { return game.modules?.get?.("the-lorekeeper")?.active ? (globalThis.Lorekeeper?.sessionNumberNow?.() ?? null) : null; } catch { return null; } };
   /** Lorekeeper has counted a new session since the last page: the one before it is over, so its page is written. */
   B.checkNight = async () => {
     if (!B.isWriter() || B.setting("nightPage") === false) return;
@@ -664,11 +664,30 @@ globalThis.Bestiary ??= {};
     if (yes) await game.settings.set(B.ID, "look", B.lookFile(look));
     else await game.settings.set(B.ID, "lookDeclined", true);
   };
+  /** 0.63.4: the book with each page's kept facts filled in from its sheet (`all`: brought up to date too). The book itself when nothing is due. */
+  B.withFacts = (book, { all = true } = {}) => { const pages = B.factsDue(book, { all }); return pages.length ? B.applyOp(book, { kind: "facts", pages }) : book; };
+  /** Once a load, the writer GM: every page's kept facts brought up to its sheet as it is now. One write, or none. */
+  B.keepFacts = async () => {
+    if (!B.isWriter()) return 0;
+    await B.vaultReady;
+    if (B.vaultState?.() === "loading") return 0;
+    const pages = B.factsDue(B.getBook(), { all: true });
+    if (pages.length) await B.op({ kind: "facts", key: pages[0].key, pages, quiet: true });
+    return pages.length;
+  };
+  /** A sheet is deleted: the writer GM keeps what it said, unless another sheet of the same page is still here. */
+  B.onSheetDeleted = (actor) => {
+    if (!B.isWriter() || !actor?.id || actor.pack) return;
+    const book = B.getBook(), k = book.kinds?.[B.resolveKey(book, `Actor.${actor.id}`)];
+    if (!k || !(k.keys ?? [k.key]).includes(`Actor.${actor.id}`) || B.sheetActorOf(k)) return;
+    const facts = book.safe ? null : B.keptFacts(actor, { labels: B.labels(), t: B.t });
+    if (facts && JSON.stringify(facts) !== JSON.stringify(k.facts)) return B.op({ kind: "facts", key: k.key, pages: [{ key: k.key, facts, sheet: B.sheetOf(actor) }], quiet: true });
+  };
   /** Ops a player may never send, but another GM may: anything. Whole-book swaps carry the book itself. */
   const NOT_PURE = new Set(["load", "swap"]);
   /** The writer, one op: apply it, save once if the book changed, then the card and the moment. A batch saves once for all of it. */
   const writeOp = async (op) => {
-    if (op.kind === "load") { await B.keepBefore("load"); await B.saveBook(op.book); return; }
+    if (op.kind === "load") { await B.keepBefore("load"); await B.saveBook(B.withFacts(op.book, { all: false })); return; }
     if (op.kind === "swap") {
       const before = B.bookBefore(); if (!before) return;
       const now = B.getBook();
@@ -688,8 +707,9 @@ globalThis.Bestiary ??= {};
       book = after;
     }
     // Nothing new (a blow showing what the book already knew, a sighting already counted): no write, no news.
-    if (!told.length || JSON.stringify(book) === JSON.stringify(start)) return;
-    await B.saveBook(book);
+    if (!told.length || (!op.again && JSON.stringify(book) === JSON.stringify(start))) return;
+    // 0.63.4: a new page keeps what its sheet says in the same write.
+    await B.saveBook(op.kind === "facts" ? book : B.withFacts(book, { all: false }));
     for (const { op: one, before, after } of told) {
       // A Size Up told on Lorekeeper's own card (E4) posts no second card of ours.
       if (B.setting("chatCards") !== false && !one.quiet) await B.announce(one, before, after);
@@ -811,6 +831,7 @@ globalThis.Bestiary ??= {};
       if (data.type === "seen") B.onSeen?.(fair); else B.onHeard?.(fair);
       return;
     }
+    if (data.type === "did" || data.type === "tried") { B.onFightNote?.(data, user); return; } // 0.65.0
     if (data.type === "struck") { B.onStruck?.(data, user); return; }
     if (data.type === "eyes") { B.onEyes?.(data); return; }
     if (data.type === "look") { B.lookAgain?.(); return; }
@@ -904,8 +925,7 @@ globalThis.Bestiary ??= {};
     const creatures = [];
     if (owed) for (const k of Object.values(B.getBook().kinds)) {
       if (B.BANDS.some((b) => k.lore?.[b]?.length)) continue;
-      const actor = (k.keys ?? [k.key]).map((kk) => game.actors?.get?.(kk.slice(6))).find(Boolean) ?? null;
-      const facts = actor ? B.factsOf(actor, { labels, t: B.t, numbers: false }) : {};
+      const facts = B.factsFor(k, { labels, t: B.t });
       creatures.push({ name: k.name,
         kind: [labels.sizes?.[k.size] ?? k.size, labels.types?.[B.groupWord(k.group)] ?? (B.groupWord(k.group) === "unknown" ? "" : B.groupWord(k.group))].filter(Boolean).join(" "),
         facts: [...(facts.folk ?? []), ...(facts.hunters ?? [])], alias: k.alias });
@@ -1073,7 +1093,9 @@ globalThis.Bestiary ??= {};
   B.registerSettings = () => {
     game.settings.register(B.ID, "book", { scope: "world", config: false, type: Object, default: B.emptyBook(), onChange: () => { bookMemo = null; B.refresh?.(); } });
     const bool = (key, name, def) => game.settings.register(B.ID, key, { name: `BESTIARY.Setting.${name}`,
-      hint: `BESTIARY.Setting.${name}Hint`, scope: "world", config: true, type: Boolean, default: def, onChange: () => B.refresh?.() });
+      hint: `BESTIARY.Setting.${name}Hint`, scope: "world", config: true, type: Boolean, default: def,
+      // Numbers on or off: the players' copy is saved again, so it holds them only while they are on (0.63.4).
+      onChange: () => { if (key === "numbers" && B.isWriter()) B.op({ kind: "facts", pages: [], again: true })?.catch?.((err) => B.warn("numbers", err)); B.refresh?.(); } });
     // In the order Foundry lists them, group by group (B.SETTING_GROUPS); the headings go in when the window draws.
     for (const g of B.SETTING_GROUPS) for (const key of g.keys) { const [name, def] = B.SETTING_BOOLS[key]; bool(key, name, def); }
     // E7: what a player's Try to recall does on a pass.
@@ -1094,6 +1116,7 @@ globalThis.Bestiary ??= {};
       config: true, type: Number, range: { min: 0, max: 100, step: 5 }, default: 40 });
     // 0.59.0: the book's moments on the map (a lantern finds a new creature; a kill is drawn into the book), for each viewer.
     game.settings.register(B.ID, "mapMoments", { name: "BESTIARY.Setting.MapMoments", hint: "BESTIARY.Setting.MapMomentsHint", scope: "client", config: true, type: Boolean, default: true });
+    game.settings.register(B.ID, "slip", { name: "BESTIARY.Setting.Slip", hint: "BESTIARY.Setting.SlipHint", scope: "client", config: true, type: Boolean, default: true });
     game.settings.register(B.ID, "fitScreen", { name: "BESTIARY.Setting.FitScreen", hint: "BESTIARY.Setting.FitScreenHint", scope: "client", config: true, type: Boolean, default: true });
     game.settings.register(B.ID, "tearFixed", { scope: "world", config: false, type: Boolean, default: false });
     game.settings.register(B.ID, "lookOffered", { scope: "world", config: false, type: Boolean, default: false });
@@ -1102,6 +1125,8 @@ globalThis.Bestiary ??= {};
     game.settings.register(B.ID, "night", { scope: "world", config: false, type: Object, default: {} });
     // 0.62.0: which monster book and list of retired notes this world's pages were last brought up to.
     game.settings.register(B.ID, "bookLoreMark", { scope: "world", config: false, type: String, default: "" });
+    // 0.63.4: who has already tried to recall or open up what this session (tells.js B.keepTry).
+    game.settings.register(B.ID, "tries", { scope: "world", config: false, type: Object, default: {} });
     game.settings.register(B.ID, "seen", { scope: "client", config: false, type: Object, default: {} });
   };
 })();

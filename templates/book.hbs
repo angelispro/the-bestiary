@@ -4,6 +4,16 @@
     {{!-- A page being drawn (0.46.0): any picture as a pen sketch, its edges as ink lines over a pale tone. --}}
     <filter id="bk-sketch" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0" result="g"/><feGaussianBlur in="g" stdDeviation=".9" result="b"/><feConvolveMatrix in="b" order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" divisor="1" bias="0" preserveAlpha="true" result="e"/><feComponentTransfer in="e" result="l"><feFuncR type="linear" slope="-7" intercept="1.02"/><feFuncG type="linear" slope="-7" intercept="1.02"/><feFuncB type="linear" slope="-7" intercept="1.02"/></feComponentTransfer><feComponentTransfer in="g" result="t"><feFuncR type="linear" slope=".42" intercept=".6"/><feFuncG type="linear" slope=".42" intercept=".6"/><feFuncB type="linear" slope=".42" intercept=".6"/></feComponentTransfer><feBlend in="l" in2="t" mode="multiply"/></filter>
     <g id="bk-knot"><g transform="translate(23 23)" fill="none" stroke-linecap="round"><g class="bk-cord" style="stroke: var(--bk-knot-cord, #342c26); stroke-width: 5"><ellipse rx="6.5" ry="13" transform="translate(0 -8)"/><ellipse rx="6.5" ry="13" transform="rotate(120) translate(0 -8)"/><ellipse rx="6.5" ry="13" transform="rotate(240) translate(0 -8)"/><circle r="12.5"/></g><g class="bk-core" style="stroke: var(--bk-knot-core, #e7dcc0); stroke-width: 2"><ellipse rx="6.5" ry="13" transform="translate(0 -8)"/><ellipse rx="6.5" ry="13" transform="rotate(120) translate(0 -8)"/><ellipse rx="6.5" ry="13" transform="rotate(240) translate(0 -8)"/><circle r="12.5"/></g></g></g>
+    <g id="bk-deed-bite"><path d="M3 5h18M5 5l2 7 2-7M10 5l2 9 2-9M15 5l2 7 2-7"/></g>
+    <g id="bk-deed-claw"><path d="M6 3c0 7 1 12 4 17M12 3c0 7 1 12 4 17M18 3c0 6 1 9 3 13"/></g>
+    <g id="bk-deed-tail"><path d="M3 20c7 1 9-3 7-7s1-9 6-8 4 7 0 6"/></g>
+    <g id="bk-deed-breath"><path d="M3 12h5M10 9c4-1 7-3 11-5M10 12h11M10 15c4 1 7 3 11 5"/></g>
+    <g id="bk-deed-eye"><path d="M2 12c4-7 16-7 20 0-4 7-16 7-20 0z"/><circle cx="12" cy="12" r="3"/></g>
+    <g id="bk-deed-slam"><path d="M12 3v9M8 9l4 4 4-4M4 18h16M7 21h10"/></g>
+    <g id="bk-deed-spell"><path d="M12 3l2.2 6.8L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z"/></g>
+    <g id="bk-deed-bow"><path d="M6 3c9 3 12 9 12 18M6 3l12 18M4 20L16 8M12 8h4v4"/></g>
+    <g id="bk-deed-blade"><path d="M20 4L9 15M20 4l-1 5-8 8M20 4l-5 1-8 8M6 12l6 6M8 16l-4 4"/></g>
+    <g id="bk-deed-burst"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/></g>
     <g id="bk-knotline" fill="none" stroke-linecap="round"><g class="bk-cord" style="stroke: var(--bk-knot-cord, #342c26); stroke-width: 5"><path d="M10 12 C40 -4 60 28 90 12 C120 -4 140 28 170 12"/><path d="M10 12 C40 28 60 -4 90 12 C120 28 140 -4 170 12"/></g><g class="bk-core" style="stroke: var(--bk-knot-core, #e7dcc0); stroke-width: 2"><path d="M10 12 C40 -4 60 28 90 12 C120 -4 140 28 170 12"/><path d="M10 12 C40 28 60 -4 90 12 C120 28 140 -4 170 12"/></g></g>
     {{!-- The Lich's Pages (bone, 0.49.0): a left hand in the head of each page's outer margin. --}}
     <g id="bk-hand" fill="currentColor"><ellipse cx="15" cy="25" rx="7" ry="6"/><rect x="5" y="9" width="3" height="12" rx="1.5" transform="rotate(-24 6 20)"/><rect x="9.5" y="3" width="3" height="16" rx="1.5"/><rect x="14" y="1" width="3" height="18" rx="1.5"/><rect x="18.5" y="3" width="3" height="16" rx="1.5"/><rect x="22" y="8" width="3" height="13" rx="1.5" transform="rotate(16 23 20)"/><path d="M11 25c2-2.6 6-2.6 8 0c-2 2.6-6 2.6-8 0Z" style="fill: var(--bk-hand-eye, #26202a)"/></g>
@@ -78,6 +88,18 @@
         <div class="bk-p-rubric struck" data-b="30" data-keep="1"><span>{{localize "BESTIARY.Struck.Rubric"}}</span></div>
         <div class="bk-struck" data-b="31">{{#each struck}}<span class="bk-chip {{how}}" title="{{title}}"><b>{{label}}</b><i>{{word}}</i></span>{{/each}}</div>
         {{#each struckBy}}<p class="bk-p-struckby" data-b="32"><small>{{this}}</small></p>{{/each}}
+        {{/if}}
+        {{#if did.length}}
+        <div class="bk-p-rubric struck" data-b="33" data-keep="1"><span>{{localize "BESTIARY.Fight.Did"}}</span></div>
+        <div class="bk-did" data-b="34">{{#each did}}<div class="bk-did-one" title="{{title}}"><svg class="bk-did-pic" viewBox="0 0 24 24" aria-hidden="true"><use href="#bk-deed-{{pic}}"/></svg><b>{{name}}</b>{{#if tally}}<svg class="bk-did-tally" viewBox="0 0 {{tally.w}} 16" style="width:{{tally.w}}px" role="img" aria-label="{{n}}"><path d="{{tally.d}}"/></svg>{{else}}<span>{{times}}</span>{{/if}}<small>{{who}}</small></div>{{/each}}</div>
+        {{#if didMore}}<p class="bk-p-struckby" data-b="35"><small>{{didMore}}</small></p>{{/if}}
+        {{/if}}
+        {{#if tried}}
+        <div class="bk-p-rubric struck" data-b="36" data-keep="1"><span>{{localize "BESTIARY.Fight.Tried"}}</span></div>
+        <div class="bk-tried" data-b="37">
+          <div>{{#if tried.held.length}}<b>{{localize "BESTIARY.Fight.held"}}</b>{{#each tried.held}}<p>{{name}}{{#if by}}<small>{{by}}</small>{{/if}}</p>{{/each}}{{#if tried.heldMore}}<small>{{tried.heldMore}}</small>{{/if}}{{/if}}</div>
+          <div>{{#if tried.shook.length}}<b>{{localize "BESTIARY.Fight.shook"}}</b>{{#each tried.shook}}<p>{{name}}{{#if by}}<small>{{by}}</small>{{/if}}</p>{{/each}}{{#if tried.shookMore}}<small>{{tried.shookMore}}</small>{{/if}}{{/if}}</div>
+        </div>
         {{/if}}
         {{/unless}}
         <div class="bk-p-split" data-b="40" data-keep="1" aria-hidden="true"><svg class="bk-p-knotline" viewBox="0 0 180 24"><use href="#bk-knotline"/></svg></div>

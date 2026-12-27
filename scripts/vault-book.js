@@ -12,7 +12,7 @@ globalThis.Bestiary ??= {};
   // ---- Pure: the player-safe copy, and putting an edited safe copy back together with the whole book ----
   /** Fields a veiled page (a mystery, or a sound) holds back, with the blank each takes in the safe copy. */
   const VEIL = { name: "", img: null, picture: null, shadow: null, tale: "", group: "unknown", size: null, wound: null };
-  const VEIL_OBJECTS = ["bands", "lore", "struck"];
+  const VEIL_OBJECTS = ["bands", "lore", "struck", "did", "tried", "facts"];
   const rowId = (r) => `${r?.at ?? ""}|${r?.ref ?? ""}|${r?.by ?? r?.who ?? ""}|${r?.byName ?? r?.whoName ?? ""}`;
 
   /** One page as players may hold it. */
@@ -31,10 +31,15 @@ globalThis.Bestiary ??= {};
     if (k.mystery || B.heardOnly(k)) {
       for (const [f, blank] of Object.entries(VEIL)) if (f in out && out[f] !== blank) { out[f] = blank; held.push(f); }
       for (const f of VEIL_OBJECTS) if (isObj(out[f]) && Object.keys(out[f]).length) { out[f] = {}; held.push(f); }
-    } else if (isObj(out.lore)) {
-      // Lore of a band the party has not earned is the GM's until they do.
-      const lore = Object.fromEntries(Object.entries(out.lore).filter(([b]) => out.bands?.[b]));
-      if (Object.keys(lore).length !== Object.keys(out.lore).length) { out.lore = lore; held.push("lore"); }
+    } else {
+      // Lore, and the kept facts (0.63.4), of a band the party has not earned are the GM's until they do. The numbers go with Hunters,
+      // and only while the GM lets the book give numbers.
+      const given = (b) => (b === "nums" ? out.bands?.hunters && B.setting?.("numbers") === true : out.bands?.[b]);
+      for (const f of ["lore", "facts"]) {
+        if (!isObj(out[f])) continue;
+        const earned = Object.fromEntries(Object.entries(out[f]).filter(([b]) => given(b)));
+        if (Object.keys(earned).length !== Object.keys(out[f]).length) { out[f] = earned; held.push(f); }
+      }
     }
     if (out.gmNote) { delete out.gmNote; held.push("gmNote"); }
     if (out.wanted?.hidden) { delete out.wanted; held.push("wanted"); }
@@ -214,7 +219,7 @@ globalThis.Bestiary ??= {};
       else before = null;
     } catch (err) {
       full = null; state = "off"; tellFailure(err);
-    } finally { finish(); B.forgetBook?.(); B.refresh?.(); }
+    } finally { finish(); B.forgetBook?.(); B.refresh?.(); B.keepFacts?.().catch((err) => warn("facts", err)); }
   };
 
   /** Another GM saved: this screen reads the vault again. */

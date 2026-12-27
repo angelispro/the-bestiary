@@ -36,6 +36,20 @@ globalThis.Bestiary ??= {};
   /** The name of a kind as a stat block gives it, without the token's numbering ("Wolf 3" is a Wolf). */
   B.baseName = (name) => String(name ?? "").replace(/\s+\(?\d+\)?$/, "").trim();
 
+  /**
+   * 0.63.4: a page made from a file has no picture, type or size; the first sheet that joins it gives them. Only blanks are
+   * filled, and never on a player-safe page that holds something back (its blanks are secrets). Pure on the page.
+   */
+  B.fillBlanks = (k, sheet) => {
+    if (!sheet || k.gmOnly || k.vaulted) return k;
+    if (!k.img && sheet.img) k.img = sheet.img;
+    if (!k.size && sheet.size) k.size = sheet.size;
+    if ((!k.group || k.group === "unknown") && sheet.group) k.group = sheet.group;
+    return k;
+  };
+  /** 0.63.4, the "facts" op: what the pages' sheets say, kept in the book for when a sheet is gone. No news for the party. */
+  B.putFacts = (pages, pageOf) => { for (const r of pages ?? []) { const k = pageOf(r?.key); if (k && r.facts && typeof r.facts === "object") { k.facts = r.facts; B.fillBlanks(k, r.sheet); } } };
+
   /** Every on/off setting: its language name and its default. */
   B.SETTING_BOOLS = Object.freeze({
     metBySight: ["MetBySight", true], metOnSight: ["MetOnSight", false], metByTarget: ["MetByTarget", true], heard: ["Heard", true], friendly: ["Friendly", false], meetTeaches: ["MeetTeaches", true],

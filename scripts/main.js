@@ -109,7 +109,7 @@ globalThis.Bestiary ??= {};
     B.askToLook(); B.sayEyes();
     // 0.51.1: the book wears the campaign's look by itself (after Lorekeeper has its theme), unless the GM chose otherwise.
     setTimeout(() => B.followCampaignNow().catch((err) => B.warn("campaign look", err)), 2000);
-    setTimeout(() => { B.keepSoon?.(6000); B.checkNight(); B.dropHuntersTear().catch((err) => B.warn("tear", err)); B.renameCover().catch((err) => B.warn("cover", err)); B.upgradeVecna().catch((err) => B.warn("vecna", err)); B.refreshBookLore().catch((err) => B.warn("book notes", err)); B.bookEntriesNow().then((m) => m && B.refresh?.()).catch(() => null); B.syncLorekeeper().catch((err) => B.warn("lorekeeper sync", err)); }, 3000);
+    setTimeout(() => { B.keepSoon?.(6000); B.checkNight(); B.keepFacts().catch((err) => B.warn("facts", err)); B.dropHuntersTear().catch((err) => B.warn("tear", err)); B.renameCover().catch((err) => B.warn("cover", err)); B.upgradeVecna().catch((err) => B.warn("vecna", err)); B.refreshBookLore().catch((err) => B.warn("book notes", err)); B.bookEntriesNow().then((m) => m && B.refresh?.()).catch(() => null); B.syncLorekeeper().catch((err) => B.warn("lorekeeper sync", err)); }, 3000);
     // Its own beat, so nothing above can stand in its way.
     setTimeout(() => B.maybeWelcome().catch((err) => B.warn("welcome", err)), 2500);
   });
@@ -129,6 +129,7 @@ globalThis.Bestiary ??= {};
   Hooks.on("dnd5e.preCalculateDamage", (actor, damages) => { try { B.onPreCalculateDamage(actor, damages); } catch (err) { B.warn("damage seen", err); } });
   Hooks.on("dnd5e.applyDamage", (actor) => { try { B.onApplyDamage(actor); } catch (err) { B.warn("damage seen", err); } });
   Hooks.on("updateActor", (actor, changes, options, userId) => { try { B.onDamageUpdate(actor, changes, options, userId); } catch (err) { B.warn("damage seen", err); } });
+  Hooks.on("deleteActor", (actor) => { try { B.onSheetDeleted(actor); } catch (err) { B.warn("sheet gone", err); } });
   Hooks.on("deleteCombatant", (combatant) => { try { B.onCombatantRemoved(combatant); } catch (err) { B.warn("combatant gone", err); } });
   // The coin over a wanted creature's tokens: drawn as each token draws, and again when the book or a board changes.
   Hooks.on("refreshToken", (token) => B.dressToken(token));

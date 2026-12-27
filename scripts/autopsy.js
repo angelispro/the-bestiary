@@ -30,7 +30,7 @@ globalThis.Bestiary ??= {};
     return false;
   };
 
-  const tried = new Set(), heard = new Set();
+  const heard = new Set();
   B.autopsyHeard = heard;
   /** The player's button: one roll, sent to the GM with its card, as a recall's is. */
   B.tryAutopsy = async (key) => {
@@ -38,8 +38,8 @@ globalThis.Bestiary ??= {};
     const k = B.getBook().kinds?.[key]; if (!k || !B.bodyOf(k) || B.BANDS.every((b) => k.bands?.[b])) return false;
     const actor = game.user?.character;
     if (!actor) { ui.notifications?.warn?.(B.t("BESTIARY.Autopsy.NoCharacter")); return false; }
-    const once = `${key}|${actor.id}`;
-    if (tried.has(once)) { ui.notifications?.info?.(B.t("BESTIARY.Autopsy.Tried", { name: actor.name })); return false; }
+    const once = B.autopsyId(key, actor.id);
+    if (B.askPending(once) || B.triedNow(once)) { ui.notifications?.info?.(B.t("BESTIARY.Autopsy.Tried", { name: actor.name })); return false; }
     if (!game.users?.activeGM) { ui.notifications?.warn?.(B.t("BESTIARY.Notes.NoGM")); return false; }
     let message = null;
     if (!k.bands?.hunters || !k.bands?.few) {
@@ -49,7 +49,7 @@ globalThis.Bestiary ??= {};
       if (!(Array.isArray(rolls) ? rolls[0] : rolls)) return false;
       message = B.recallMessage(game.user?.id, skill)?.id ?? null;
     }
-    tried.add(once);
+    B.markAsked(once);
     game.socket.emit(B.SOCKET, { type: "autopsy", key, message, userId: game.user?.id ?? null });
     return true;
   };
@@ -62,8 +62,8 @@ globalThis.Bestiary ??= {};
     const key = B.resolveKey(B.getBook(), data.key), k = B.getBook().kinds?.[key];
     if (!k || k.rumour || !B.partySees(k) || B.BANDS.every((b) => k.bands?.[b])) return;
     if (!B.bodyOf(k, game.scenes?.get?.(user.viewedScene))) return;
-    const once = `${key}|${actor.id}`;
-    if (heard.has(once)) return;
+    const once = B.autopsyId(key, actor.id);
+    if (heard.has(once) || B.triedNow(once)) return;
     heard.add(once);
     const learn = (band) => B.op({ kind: "learn", key, band, by: actor.id, byName: actor.name, how: "roll", read: B.uid() });
     if (!k.bands?.folk) await learn("folk");
@@ -72,6 +72,7 @@ globalThis.Bestiary ??= {};
     const say = (whisper, body, flags = {}) => ChatMessage.create({ speaker: { alias: B.t("BESTIARY.Title") }, whisper, flags, content: `<div class="bk-recall-card">${body}</div>` });
     const total = await B.awaitRecallTotal(data, user, actor, B.recallSkillOf(k));
     if (total === null) { heard.delete(once); await say([user.id], `<p>${esc(B.t("BESTIARY.Recall.NoCard", { who: actor.name }))}</p>`); return; }
+    if (await B.keepTry(once)) heard.delete(once);
     const gms = (game.users?.filter?.((u) => u.isGM) ?? []).map((u) => u.id), band = B.autopsyBand(k, total, words);
     if (!band) {
       const next = B.BANDS.find((b) => b !== "folk" && !k.bands?.[b]);

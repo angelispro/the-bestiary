@@ -13,6 +13,9 @@ Every creature kind the party has met gets a page. The page fills in as they lea
 - **Two GMs at the table.** Whichever GM is not writing the book sends their presses to the one who is, so nothing a second GM does is lost. A note typed with no GM online stays in its box.
 - **Heard, not seen.** A creature a hero hears but cannot see (an invisible one beside them) gets a page with rings of sound for a picture and no name, until someone sees it. The GM sees its real name.
 - **Struck.** Each hit shows how the creature takes that damage type: nothing, little, as usual or deep, as a row of small arches after the bands, each filling with red the deeper it bites. midi's own reckoning decides, so a save for half is never read as a resistance.
+- **What it has done to us.** Each attack that hit a hero, with a small picture, a tally and who it hit.
+- **A slip beside your target.** A player who targets one creature in a fight sees what the party already knows of it, on their own screen.
+- **What we have tried on it.** Spells and powers with a save, in two columns: what took hold, and what it shook off.
 - **Small lines.** The page signs who saw a creature first under its plate, stamps Got away on one still standing when a fight ends (or taken off the map alive), and a shape a character has worn carries a seal with their initial.
 - **Wild shape and Polymorph.** A shape a character takes goes in the book known in full, signed by them. Kills in that shape are theirs, and dropping out of it is not a fall. A foe polymorphed by the party is still what it was.
 - **Wanted.** The GM can post a bounty on a page (words, and how many if they like: each kill after it fills a diamond). Angel's Emporium's own bounty posters show there too, with a diamond for each proof turned in; Angel's Emporium still pays them.

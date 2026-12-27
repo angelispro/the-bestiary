@@ -132,7 +132,7 @@ globalThis.Bestiary ??= {};
         // 0.57.4: each blow's own signer and day under the vessels ("Fire: shown by Erling Luta, Dec 6"), one line per
         // hunter and day, so no line on the page reads as another's source.
         struckBy: shown(k) && k.struck ? B.struckSources(k.struck, { label: (type) => labels.damage?.[type] ?? type.charAt(0).toUpperCase() + type.slice(1),
-          when, t, nobody: t("BESTIARY.Deeds.Nobody") }) : [],
+          when, t, nobody: t("BESTIARY.Deeds.Nobody") }) : [], ...(shown(k) ? B.fightView?.(k, t) : {}),
         wanted: shown(k) ? [
           ...(k.wanted && (isGM || !k.wanted.hidden) ? [{ text: k.wanted.text, hidden: isGM && !!k.wanted.hidden,
             cover: isGM ? (k.wanted.cover ?? "") : "", marks: k.wanted.want ? diamonds(sinceOwn, k.wanted.want) : [],
@@ -1068,7 +1068,7 @@ globalThis.Bestiary ??= {};
       this.render();
     }
     static onEntriesSave() { foundry.utils.saveDataToFile(JSON.stringify(B.entriesFile(B.getBook()), null, 2), "application/json", "bestiary-entries.json"); this.importing.note = B.t("BESTIARY.Import.EntriesSaved"); this.render(); }
-    static onBookSave() { foundry.utils.saveDataToFile(JSON.stringify(B.bookFile(B.getBook()), null, 2), "application/json", `bestiary-book-${new Date().toISOString().slice(0, 10)}.json`); this.importing.note = B.t("BESTIARY.Import.BookSaved"); this.render(); }
+    static onBookSave() { foundry.utils.saveDataToFile(JSON.stringify(B.bookFile(B.withFacts(B.getBook())), null, 2), "application/json", `bestiary-book-${new Date().toISOString().slice(0, 10)}.json`); this.importing.note = B.t("BESTIARY.Import.BookSaved"); this.render(); }
     static async onBookFileLoad(ev) {
       const file = ev?.target?.files?.[0]; if (!file) { this.element?.querySelector?.("#bk-book-file")?.click(); return; }
       const { book, error } = B.parseBook(await file.text());
@@ -1122,7 +1122,7 @@ globalThis.Bestiary ??= {};
   /** What every view of the book reads from the world: the sheets' lines, Lorekeeper's lore, words, dates, Grand Bazaar. */
   B.viewOptions = (selected = null) => {
     const labels = B.labels(), numbers = B.setting("numbers") === true;
-    const factsFor = (key) => { const actor = game.actors?.get?.(String(key).slice(6)); return actor ? B.factsOf(actor, { labels, t: B.t, numbers }) : {}; };
+    const book = B.getBook(), factsFor = (key) => B.factsFor(book.kinds?.[key], { labels, t: B.t, numbers });
     const clues = B.cluesCounted?.() ?? false;
     return { t: B.t, factsFor, loreFor: B.loreOf, bookLinesFor: clues ? B.bookLinesOf : () => [], labels, words: B.bandWords(selected), dateOf: B.dateOf,
       playersName: B.setting("playersName") !== false, playersDraw: B.setting("playersDraw") !== false,

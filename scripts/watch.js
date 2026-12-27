@@ -691,8 +691,105 @@ globalThis.Bestiary ??= {};
     B.logBlow(uuid, { ...blow, at });
   };
 
+  // ── 0.65.0: what it did to us, and what we tried on it (kept with "Learn from blows") ───────────────────────
+  /** Counts wait here on the writing GM's screen, so a round of blows is one write of the book. */
+  B.FIGHT_FLUSH_MS = 8000;
+  const waiting = new Map(); let flushTimer = null;
+  B.flushFights = () => {
+    clearTimeout(flushTimer); flushTimer = null;
+    if (!waiting.size) return Promise.resolve(false);
+    const pages = [...waiting.values()]; waiting.clear();
+    return B.op({ kind: "fight", pages });
+  };
+  const keepFight = (key, side, row) => {
+    const page = waiting.get(key) ?? { key, did: [], tried: [] }; waiting.set(key, page);
+    const same = page[side].find((r) => r.name === row.name && r.by === row.by && r.how === row.how);
+    if (same) same.n += 1; else page[side].push({ ...row, n: 1 });
+    flushTimer ??= setTimeout(() => B.flushFights(), B.FIGHT_FLUSH_MS);
+  };
+  const uuidsOf = (set) => [...(set ?? [])].map((x) => x?.document?.uuid ?? x?.uuid).filter(Boolean).slice(0, 40);
+  /** The hero behind an actor, in their own shape or another's; a pet or a summon is nobody's skin but its own. */
+  const heroOf = (actor) => (actor?.type === "character" ? actor : B.inShape(actor) ? B.ownerOf(actor) : null);
+  /** The page of a creature the party can see and has met, by its token; null for anything else. */
+  const pageOfToken = (uuid) => {
+    let doc = null; try { doc = fromUuidSync(uuid); } catch { doc = null; }
+    doc = doc?.document ?? doc; const actor = doc?.actor;
+    if (!actor || B.tokenUnseen(doc) || B.keptOut(doc) || !B.isCreature(actor, creatureOpts(doc))) return null;
+    const key = B.kindKeyOf(actor), book = B.getBook(), k = key ? book.kinds?.[B.resolveKey(book, key)] : null;
+    return k?.first && !k.unmet ? { key: k.key, actor } : null;
+  };
+  /** The conditions an item puts on whoever fails its save. Pure on documents. */
+  const conditionsOf = (item) => {
+    const known = globalThis.CONFIG?.DND5E?.conditionTypes ?? {}, out = new Set();
+    for (const e of item?.effects?.contents ?? item?.effects ?? []) if (!e?.transfer) for (const s of e?.statuses ?? []) if (s in known) out.add(s);
+    return [...out];
+  };
+  /** A finished workflow, on the screen that rolled it. A miss, and a save the party made, say nothing about the creature. */
+  B.noteFight = (workflow) => {
+    if (B.setting("struck") === false || !workflow?.actor || !workflow.item) return;
+    const activity = workflow.activity, attack = activity?.hasAttack ?? !!workflow.attackRoll, save = !!(activity?.hasSave || workflow.hasSave);
+    const owner = B.ownerOf(workflow.actor), hero = owner?.type === "character" ? owner : null;
+    if (hero) {
+      if (!save) return;
+      const data = { type: "tried", card: workflow.itemCardUuid ?? null, held: uuidsOf(workflow.failedSaves), shook: uuidsOf(workflow.saves) };
+      if (!data.held.length && !data.shook.length) return;
+      if (B.isWriter()) B.putTried(data, workflow.item, hero.name);
+      else try { game.socket.emit(B.SOCKET, data); } catch (err) { B.warn("socket", err); }
+      return;
+    }
+    if (!game.user?.isGM || workflow.actor.hasPlayerOwner || (!attack && !save)) return;
+    const who = [...((attack ? workflow.hitTargets : workflow.failedSaves) ?? [])].map((x) => heroOf(x?.actor ?? x?.document?.actor)?.name).filter(Boolean);
+    const uuid = workflow.token?.document?.uuid ?? workflow.token?.uuid ?? workflow.tokenUuid; if (!who.length || !uuid) return;
+    const item = workflow.item, name = B.deedName(item.system?.identified === false ? item.system?.unidentified?.name || item.name : item.name);
+    const data = { type: "did", uuid, name, who, pic: B.deedPicture(name, { type: item.type, attack, ranged: /^r/.test(String(activity?.actionType ?? "")) }) };
+    if (B.isWriter()) B.onFightNote(data); else try { game.socket.emit(B.SOCKET, data); } catch (err) { B.warn("socket", err); }
+  };
+  B.putTried = ({ held = [], shook = [] }, item, by) => {
+    const name = B.deedName(item?.name); if (!name) return;
+    const known = globalThis.CONFIG?.DND5E?.conditionTypes ?? {}, puts = conditionsOf(item);
+    for (const [how, list] of [["held", held], ["shook", shook]]) for (const uuid of list) {
+      const page = pageOfToken(uuid); if (!page) continue;
+      // It failed, and still nothing took: that is how a table finds out a creature cannot be frightened.
+      const ci = page.actor.system?.traits?.ci?.value, safe = (c) => (ci?.has ? ci.has(c) : Array.isArray(ci) && ci.includes(c));
+      if (how === "held" && puts.length && puts.every(safe)) {
+        for (const c of puts) keepFight(page.key, "tried", { name: game.i18n.localize(known[c]?.name ?? known[c]?.label ?? c), how: "never", by: "" });
+      } else keepFight(page.key, "tried", { name, how, by });
+    }
+  };
+  const cardsTold = new Set();
+  /**
+   * The writing GM, on another screen's word. A creature's blow only from another GM. A player's spell only with their own
+   * fresh midi card behind it, spoken by a character they own, that names the same creatures as saved or not; the spell's
+   * name and the hero's are read here, never from the packet. midi may write its card a moment later: look a few times.
+   */
+  B.onFightNote = async (data, from = null) => {
+    if (!B.isWriter() || B.setting("struck") === false) return;
+    if (data.type === "did") {
+      if (from && !from.isGM) return;
+      const page = pageOfToken(data.uuid); if (!page || !Array.isArray(data.who)) return;
+      for (const by of data.who.slice(0, 40)) keepFight(page.key, "did", { name: B.deedName(data.name), pic: String(data.pic ?? "blade"), by: String(by).slice(0, 100) });
+      return;
+    }
+    const held = (Array.isArray(data.held) ? data.held : []).slice(0, 40), shook = (Array.isArray(data.shook) ? data.shook : []).slice(0, 40);
+    if (!from || typeof data.card !== "string" || cardsTold.has(data.card)) return;
+    cardsTold.add(data.card);
+    for (let i = 0; i < 15; i++) {
+      let card = null; try { card = fromUuidSync(data.card); } catch { card = null; }
+      const actor = card ? game.actors?.get?.(card.speaker?.actor) : null, midi = card?.flags?.["midi-qol"] ?? {};
+      if (card && ((card.author?.id ?? card.author) !== from.id || !actor?.testUserPermission?.(from, "OWNER") || Date.now() - (Number(card.timestamp) || 0) > 5 * 60 * 1000)) return;
+      if (card && held.every((u) => midi.failedSaveUuids?.includes(u)) && shook.every((u) => midi.saveUuids?.includes(u))) {
+        const item = card.getAssociatedItem?.(), hero = B.ownerOf(actor);
+        if (item && hero) B.putTried({ held, shook }, item, hero.name);
+        return;
+      }
+      await new Promise((r) => setTimeout(r, B.blowWait));
+    }
+    cardsTold.delete(data.card);
+  };
+
   /** midi-qol: remember the attacker for every token the workflow hit (or targeted, when nothing says hit). */
   B.onWorkflow = (workflow) => {
+    try { B.noteFight(workflow); } catch (err) { B.warn("fight note", err); }
     // A summon's or companion's blow is its master's.
     const attacker = B.ownerOf?.(workflow?.actor) ?? workflow?.actor; if (!attacker) return;
     const hit = workflow.hitTargets?.size ? workflow.hitTargets : workflow.targets;
@@ -853,6 +950,7 @@ globalThis.Bestiary ??= {};
     if (uuids.length) setTimeout(() => { for (const u of uuids) { lastHit.delete(u); blowLog.delete(u); landings.delete(u); } }, B.hitWait * 2 + 2000);
   };
   B.onCombatEnd = (combat) => {
+    B.flushFights();
     B.forgetFight(combat);
     if (B.isWriter() && combat?.id && combat.started && B.setting("escapes") !== false) {
       for (const [key, count] of B.escapesOf(combat.combatants?.contents ?? combat.combatants ?? [], combat.id, B.getBook())) B.op({ kind: "escape",
