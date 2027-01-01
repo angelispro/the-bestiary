@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.66.1 (public beta)
+
+A reload is enough from 0.63.0.
+
+- **Typing /bestiary in chat works again on Foundry 14.** Its chat box hands the line over with formatting round it, so the command was not recognised.
+
 ## 0.66.0 (public beta)
 
 From 0.64.1, a reload is enough. The first two need midi-qol, and "Learn from blows" on.

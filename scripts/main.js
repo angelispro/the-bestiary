@@ -171,7 +171,14 @@ globalThis.Bestiary ??= {};
     B.dressSizeUpRows(message, el);
   };
   Hooks.on("renderChatMessageHTML", (message, html) => { try { B.dressChatMessage(message, html); } catch (err) { B.warn("card", err); } });
-  Hooks.on("chatMessage", (log, text) => { const said = String(text ?? "").trim(); if (/^\/bestiary\b/i.test(said)) { if (/^\/bestiary\s+welcome\b/i.test(said) && game.user?.isGM) B.welcome(); else B.open(); return false; } return true; });
+  /** What was typed in chat, as plain text. Foundry 14 hands the line over as HTML ("<p>/items</p>"), Foundry 13 as typed. */
+  const plainChat = (text) => {
+    const s = String(text ?? "");
+    if (!/^\s*<p[\s>]/i.test(s)) return s.trim();
+    return s.replace(/<br\b[^>]*>|<\/p>\s*<p\b[^>]*>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;|\u00a0/g, " ")
+      .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&").trim();
+  };
+  Hooks.on("chatMessage", (log, text) => { const said = plainChat(text); if (/^\/bestiary\b/i.test(said)) { if (/^\/bestiary\s+welcome\b/i.test(said) && game.user?.isGM) B.welcome(); else B.open(); return false; } return true; });
   // A sibling module's table colour is followed while Bestiary's own is unset: its change (or first save) dresses the windows again.
   for (const hook of ["createSetting", "updateSetting"]) Hooks.on(hook, (doc) => { if (B.TABLE_SIBLINGS.some((ns) => String(doc?.key ?? "").startsWith(`${ns}.table`)) || String(doc?.key ?? "").startsWith(`${B.ID}.tableColour`)) B.applyTable(); });
   // v13: `controls` is a record and the token layer's group is `tokens`. Everyone gets the book.
