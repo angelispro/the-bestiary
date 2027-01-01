@@ -329,8 +329,9 @@ globalThis.Bestiary ??= {};
     const bySight = (id) => { const dm = CONFIG.Canvas?.detectionModes?.[id]; return id === "basicSight" || id === "lightPerception" || (!!dm && dm.type === (dm.constructor?.DETECTION_TYPES?.SIGHT ?? 0)); };
     const reach = (d) => {
       const ranges = [];
-      for (const m of d.detectionModes ?? []) {
-        if (m?.enabled === false || (how === "heard" && bySight(m?.id))) continue;
+      // Foundry 14 keeps a token's senses as a record keyed by id (13: a list); detectionModesOf reads both.
+      for (const [id, m] of B.detectionModesOf(d)) {
+        if (m?.enabled === false || (how === "heard" && bySight(id ?? m?.id))) continue;
         if (unlimited(m?.range)) return null;
         ranges.push(Number(m.range));
       }

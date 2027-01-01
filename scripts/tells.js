@@ -64,10 +64,17 @@ globalThis.Bestiary ??= {};
     game.socket.emit(B.SOCKET, { type: "recall", key, band, total: Number(roll.total) || 0, dc, skill, message, userId: game.user?.id ?? null });
     return true;
   };
+  /** The skill a roll card is for ("" when 5.x did not say), or null when it is not a skill roll. D&D 5e 6 makes it a "check" card with system.skill; 5.x marks flags.dnd5e.roll. Pure. */
+  B.skillOfMessage = (m) => {
+    const old = m?.flags?.dnd5e?.roll;
+    if (old?.type === "skill") return old.skillId ?? "";
+    if (m?.type === "check" && m.system?.skill) return m.system.skill;
+    return null;
+  };
   /** The newest skill roll card this user made for this skill in the last two minutes, or null. dnd5e marks its roll cards. */
   B.recallMessage = (userId, skill, id = null) => {
-    const fits = (m) => !!m && (m.author?.id ?? m.user?.id ?? m.author) === userId && m.flags?.dnd5e?.roll?.type === "skill"
-      && (!skill || m.flags.dnd5e.roll.skillId === skill) && Date.now() - (Number(m.timestamp) || 0) < 120000;
+    const fits = (m) => { const rolled = B.skillOfMessage(m); return !!m && (m.author?.id ?? m.user?.id ?? m.author) === userId && rolled !== null
+      && (!skill || rolled === skill) && Date.now() - (Number(m.timestamp) || 0) < 120000; };
     const byId = id ? game.messages?.get?.(id) : null;
     if (fits(byId)) return byId;
     const list = game.messages?.contents ?? [];

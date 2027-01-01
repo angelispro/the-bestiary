@@ -10,7 +10,7 @@ globalThis.Bestiary ??= {};
   // CPR 2 (Foundry 14) adds the same actions from its Miscellaneous pack, through CAT, named by the item's own kebab-case identifier.
   const kebab = (key) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
   const UNIVERSAL_CAT = new Set([...[...UNIVERSAL].map(kebab), "generic-actions", "jump", "knock-out", "hold-breath", "healing-surge", "ready"]);
-  const fromCprTwo = (item) => !!item?.flags?.cat || String(item?._stats?.compendiumSource ?? "").startsWith("Compendium.chris-premades.CPRMisc");
+  const fromCprTwo = (item) => !!item?.flags?.cat || /^Compendium\.chris-premades\.(CPRMisc|cpr-)/.test(String(item?._stats?.compendiumSource ?? ""));
   const isUniversal = (item) => UNIVERSAL.has(item?.flags?.["chris-premades"]?.info?.identifier)
     || (fromCprTwo(item) && UNIVERSAL_CAT.has(String(item?.system?.identifier ?? "")));
   const listOf = (trait) => {

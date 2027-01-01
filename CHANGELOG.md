@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.66.2 (public beta)
+
+A reload is enough from 0.63.0. Made for Foundry 14 with D&D 5e 6, midi-qol 14 and Chris's Premades 2; still runs on Foundry 13.
+
+- **Sight tests work on Foundry 14.** It keeps a token's senses by name, and every "can they see it" check used to answer no. How far a hero's senses reach reads them the same way.
+- **Try to recall finds its roll card on D&D 5e 6**, which marks a skill roll differently.
+- **Blows read midi-qol 14's damage**, with midi-qol 13's kept as a fallback.
+- **Chris's Premades 2's universal actions are not read as a creature's gifts**, whether they came through CAT or its new compendiums.
+
 ## 0.66.1 (public beta)
 
 A reload is enough from 0.63.0.
